@@ -126,12 +126,20 @@ class MineFragment : Fragment() {
                 getString(R.string.mine_exp, user.expPercent)
             b.btnLogin.setVisible(false)
             b.rowLogout.root.setVisible(true)
-            val avatarUrl = Session.avatarUrl(user.photo)
+            val photo = user.photo
             val context = context ?: return
-            if (avatarUrl.isNotEmpty()) {
-                ImageLoader.get(context).loadCover(b.avatar, avatarUrl, context.dp(56), context.dp(56))
+            if (photo.isNotEmpty() && !photo.startsWith("nopic")) {
+                val avatarUrl = Session.avatarUrl(photo)
+                if (avatarUrl.isNotEmpty()) {
+                    b.avatar.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                    b.avatar.setPadding(0, 0, 0, 0)
+                    b.avatar.clearColorFilter()
+                    ImageLoader.get(context).loadCover(b.avatar, avatarUrl, context.dp(56), context.dp(56))
+                } else {
+                    showDefaultAvatar()
+                }
             } else {
-                b.avatar.setImageDrawable(null)
+                showDefaultAvatar()
             }
         } else {
             b.userName.setText(R.string.mine_not_logged_in)
@@ -140,8 +148,18 @@ class MineFragment : Fragment() {
             b.userStats.setVisible(false)
             b.btnLogin.setVisible(true)
             b.rowLogout.root.setVisible(false)
-            b.avatar.setImageDrawable(null)
+            showDefaultAvatar()
         }
+    }
+
+    private fun showDefaultAvatar() {
+        val b = _binding ?: return
+        val context = context ?: return
+        b.avatar.setImageResource(R.drawable.ic_person)
+        b.avatar.setColorFilter(0xFF707070.toInt())
+        b.avatar.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        val pad = context.dp(10)
+        b.avatar.setPadding(pad, pad, pad, pad)
     }
 
     private fun loadRecent() {

@@ -28,10 +28,17 @@ object CommentViews {
         if (!photo.isNullOrEmpty() && !photo.contains("nopic")) {
             val url = Session.avatarUrl(photo)
             if (url.isNotEmpty()) {
+                binding.avatar.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                binding.avatar.setPadding(0, 0, 0, 0)
+                binding.avatar.clearColorFilter()
                 ImageLoader.get(context).loadCover(binding.avatar, url, context.dp(36), context.dp(36))
                 return
             }
         }
-        binding.avatar.setImageDrawable(null)
+        binding.avatar.setImageResource(com.jmcomic3.legacy.R.drawable.ic_person)
+        binding.avatar.setColorFilter(0xFF707070.toInt())
+        binding.avatar.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        val pad = context.dp(7)
+        binding.avatar.setPadding(pad, pad, pad, pad)
     }
 }

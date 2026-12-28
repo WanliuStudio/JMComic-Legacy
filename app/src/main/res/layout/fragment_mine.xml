@@ -117,7 +117,7 @@
                     android:id="@+id/rowFavorites"
                     layout="@layout/item_menu_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="64dp" />
 
                 <View
                     android:layout_width="match_parent"
@@ -129,7 +129,7 @@
                     android:id="@+id/rowHistory"
                     layout="@layout/item_menu_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="64dp" />
 
                 <View
                     android:layout_width="match_parent"
@@ -141,7 +141,7 @@
                     android:id="@+id/rowSettings"
                     layout="@layout/item_menu_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="64dp" />
 
                 <View
                     android:layout_width="match_parent"
@@ -153,7 +153,7 @@
                     android:id="@+id/rowAbout"
                     layout="@layout/item_menu_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="64dp" />
 
                 <View
                     android:layout_width="match_parent"
@@ -165,7 +165,7 @@
                     android:id="@+id/rowLogout"
                     layout="@layout/item_menu_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="64dp" />
             </LinearLayout>
 
             <LinearLayout
