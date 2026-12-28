@@ -1,0 +1,260 @@
+<resources>
+    <string name="app_name">JMComicL</string>
+    <string name="app_subtitle">Legacy 原生重写版</string>
+
+    <!-- 通用 -->
+    <string name="common_retry">重试</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_confirm">确定</string>
+    <string name="common_loading">加载中…</string>
+    <string name="common_loading_failed">加载失败</string>
+    <string name="common_network_error">网络异常，请检查网络或切换线路</string>
+    <string name="common_empty">这里什么都没有</string>
+    <string name="common_no_more">没有更多了</string>
+    <string name="common_load_more">加载更多</string>
+    <string name="common_more">更多</string>
+    <string name="common_view_more">查看更多</string>
+    <string name="comic_update_badge">更新</string>
+    <string name="common_close">关闭</string>
+    <string name="common_save">保存</string>
+    <string name="common_copy">复制</string>
+    <string name="common_copied">已复制到剪贴板</string>
+    <string name="common_share">分享</string>
+    <string name="common_back">返回</string>
+    <string name="common_search">搜索</string>
+    <string name="common_settings">设置</string>
+    <string name="common_about">关于</string>
+    <string name="common_yes">是</string>
+    <string name="common_no">否</string>
+    <string name="common_male">男</string>
+    <string name="common_female">女</string>
+
+    <!-- 启动 -->
+    <string name="splash_resolving">正在解析可用线路…</string>
+    <string name="splash_probing">正在连接 %1$s …</string>
+    <string name="splash_ready">连接成功</string>
+    <string name="splash_failed">无法连接任何可用线路</string>
+    <string name="splash_manual_host">手动输入线路</string>
+    <string name="splash_manual_hint">例如 https://www.example.com</string>
+    <string name="splash_manual_invalid">请输入以 http:// 或 https:// 开头的地址</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_home">首页</string>
+    <string name="nav_categories">分类</string>
+    <string name="nav_week">周必看</string>
+    <string name="nav_mine">我的</string>
+    <string name="nav_forum">评论区</string>
+
+    <!-- 评论区 -->
+    <string name="forum_title">评论区</string>
+    <string name="forum_tab_all">显示全部</string>
+    <string name="forum_tab_manhua">漫画评论</string>
+    <string name="forum_tab_chat">闲聊大厅</string>
+    <string name="forum_reply">回复</string>
+    <string name="forum_empty">还没有评论，来抢沙发吧</string>
+
+    <!-- 首页 -->
+    <string name="home_latest">最新更新</string>
+    <string name="home_pull_refresh">下拉刷新</string>
+    <string name="home_refresh_done">刷新完成</string>
+    <string name="home_empty_promote">暂时没有推荐内容</string>
+
+    <!-- 分类 -->
+    <string name="cat_all">全部</string>
+    <string name="cat_hot_tags">热门标签</string>
+    <string name="cat_sort_latest">最新</string>
+    <string name="cat_sort_hearts">最多爱心</string>
+    <string name="cat_sort_total">总排行</string>
+    <string name="cat_sort_month">月排行</string>
+    <string name="cat_sort_week">周排行</string>
+    <string name="cat_sort_views">最多观看</string>
+    <string name="cat_sort_images">最多图片</string>
+    <string name="cat_empty_tags">暂无热门标签</string>
+
+    <!-- 周必看 -->
+    <string name="week_tab_week">每周必看</string>
+    <string name="week_tab_serial">连载更新</string>
+    <string name="week_issue">期数</string>
+    <string name="week_day_mon">周一</string>
+    <string name="week_day_tue">周二</string>
+    <string name="week_day_wed">周三</string>
+    <string name="week_day_thu">周四</string>
+    <string name="week_day_fri">周五</string>
+    <string name="week_day_sat">周六</string>
+    <string name="week_day_sun">周日</string>
+    <string name="week_day_finished">完结</string>
+    <string name="week_type_all">全部</string>
+    <string name="week_type_manga">日漫</string>
+    <string name="week_type_hanman">韩漫</string>
+    <string name="week_type_another">其他</string>
+
+    <!-- 搜索 -->
+    <string name="search_hint">搜索漫画名、作者、标签…</string>
+    <string name="search_history">搜索历史</string>
+    <string name="search_clear_history">清空历史</string>
+    <string name="search_clear_confirm">确定清空全部搜索历史？</string>
+    <string name="search_hot_tags">热门标签</string>
+    <string name="search_recommend">随便看看</string>
+    <string name="search_result_total">共 %1$d 条结果</string>
+    <string name="search_empty">没有找到相关漫画</string>
+    <string name="search_enter_keyword">输入关键词开始搜索</string>
+
+    <!-- 详情 -->
+    <string name="detail_start_read">开始阅读</string>
+    <string name="detail_continue_read">继续阅读</string>
+    <string name="detail_tab_desc">详情</string>
+    <string name="detail_tab_series">章节</string>
+    <string name="detail_tab_comment">评论</string>
+    <string name="detail_like">点赞</string>
+    <string name="detail_comment">评论</string>
+    <string name="detail_views">观看</string>
+    <string name="detail_favorite">收藏</string>
+    <string name="detail_download">下载</string>
+    <string name="detail_jm_id">JM%1$s</string>
+    <string name="detail_description">简介</string>
+    <string name="detail_author">作者</string>
+    <string name="detail_actors">演员</string>
+    <string name="detail_works">作品</string>
+    <string name="detail_tags">标签</string>
+    <string name="detail_related">相关推荐</string>
+    <string name="detail_episode_range">第 %1$d 话 ~ 第 %2$d 话</string>
+    <string name="detail_episode">第 %1$d 话</string>
+    <string name="detail_episode_with_name">第 %1$d 话  %2$s</string>
+    <string name="detail_single_episode">共 %1$d 页</string>
+    <string name="detail_no_series">暂无章节信息，直接点击上方按钮开始阅读</string>
+    <string name="detail_need_login">请先登录</string>
+    <string name="detail_comment_hint">说点什么…</string>
+    <string name="detail_comment_send">发送</string>
+    <string name="detail_comment_login_hint">登录后参与评论</string>
+    <string name="detail_comment_empty">还没有评论，来抢沙发吧</string>
+    <string name="detail_favorite_added">已加入收藏</string>
+    <string name="detail_favorite_removed">已取消收藏</string>
+    <string name="detail_liked">点赞成功</string>
+    <string name="detail_expand_tags">展开全部</string>
+    <string name="detail_collapse_tags">收起</string>
+
+    <!-- 阅读 -->
+    <string name="reader_loading">正在加载章节…</string>
+    <string name="reader_prev_chapter">上一话</string>
+    <string name="reader_next_chapter">下一话</string>
+    <string name="reader_vertical">纵向</string>
+    <string name="reader_horizontal">横向</string>
+    <string name="reader_chapters">章节</string>
+    <string name="reader_page_indicator">%1$d / %2$d</string>
+    <string name="reader_volume_hint">可使用音量键翻页</string>
+    <string name="reader_empty">这一话没有图片</string>
+    <string name="reader_load_failed">章节加载失败</string>
+    <string name="reader_retry_page">加载失败，点击重试</string>
+    <string name="reader_first_chapter">已经是第一话</string>
+    <string name="reader_last_chapter">已经是最后一话</string>
+
+    <!-- 下载 -->
+    <string name="download_title">下载</string>
+    <string name="download_need_login">登录后才能获取下载链接</string>
+    <string name="download_answer_hint">请输入答案</string>
+    <string name="download_go">打开下载链接</string>
+    <string name="download_wrong_answer">答案不正确</string>
+    <string name="download_copy_link">复制链接</string>
+    <string name="download_link_copied">下载链接已复制</string>
+    <string name="download_file_size">文件大小：%1$s</string>
+
+    <!-- 我的 -->
+    <string name="mine_login_register">登录 / 注册</string>
+    <string name="mine_not_logged_in">未登录</string>
+    <string name="mine_login_hint">登录后可同步收藏与观看历史</string>
+    <string name="mine_favorites">我的收藏</string>
+    <string name="mine_history">观看历史</string>
+    <string name="mine_recent">最近阅读</string>
+    <string name="mine_recent_empty">还没有阅读记录</string>
+    <string name="mine_settings">设置</string>
+    <string name="mine_about">关于与免责声明</string>
+    <string name="mine_logout">退出登录</string>
+    <string name="mine_logout_confirm">确定退出当前账号？</string>
+    <string name="mine_level">Lv.%1$d %2$s</string>
+    <string name="mine_coin">金币 %1$d</string>
+    <string name="mine_exp">经验 %1$d%%</string>
+    <string name="mine_avatar">头像</string>
+    <string name="mine_recent_clear">清空最近阅读</string>
+    <string name="mine_recent_cleared">已清空最近阅读</string>
+
+    <!-- 登录 -->
+    <string name="login_tab_login">登录</string>
+    <string name="login_tab_register">注册</string>
+    <string name="login_username">用户名</string>
+    <string name="login_password">密码</string>
+    <string name="login_password_confirm">确认密码</string>
+    <string name="login_email">邮箱</string>
+    <string name="login_gender">性别</string>
+    <string name="login_submit">登录</string>
+    <string name="login_register_submit">注册</string>
+    <string name="login_fill_all">请填写完整信息</string>
+    <string name="login_password_mismatch">两次输入的密码不一致</string>
+    <string name="login_success">登录成功</string>
+    <string name="login_register_success">注册成功，请登录</string>
+    <string name="login_failed">登录失败</string>
+    <string name="login_register_failed">注册失败</string>
+    <string name="login_adult_confirm">我已年满 18 周岁，并已阅读并同意免责声明</string>
+    <string name="login_adult_required">请先确认已成年并同意免责声明</string>
+
+    <!-- 收藏 -->
+    <string name="favorites_title">我的收藏</string>
+    <string name="favorites_all">全部</string>
+    <string name="favorites_need_login">登录后查看收藏</string>
+    <string name="favorites_count">共 %1$d 部作品（当前分类 %2$d 部）</string>
+
+    <!-- 历史 -->
+    <string name="history_title">观看历史</string>
+    <string name="history_need_login">登录后查看观看历史</string>
+    <string name="history_delete_confirm">删除这条观看记录？</string>
+    <string name="history_deleted">已删除</string>
+    <string name="history_long_press_hint">长按条目可删除记录</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_line">线路</string>
+    <string name="settings_line_current">当前线路：%1$s</string>
+    <string name="settings_line_auto">自动选择（重新探测）</string>
+    <string name="settings_line_custom">手动输入线路…</string>
+    <string name="settings_line_switch_ok">已切换到 %1$s</string>
+    <string name="settings_line_switch_fail">线路不可用：%1$s</string>
+    <string name="settings_image_shunt">图源</string>
+    <string name="settings_reader">阅读</string>
+    <string name="settings_reader_mode">默认阅读方向</string>
+    <string name="settings_reader_mode_vertical">纵向滚动</string>
+    <string name="settings_reader_mode_horizontal">横向翻页</string>
+    <string name="settings_volume_key">音量键翻页</string>
+    <string name="settings_volume_key_desc">阅读时按音量上/下键切换上一页/下一页</string>
+    <string name="settings_cache">缓存</string>
+    <string name="settings_clear_cache">清除图片缓存</string>
+    <string name="settings_cache_size">当前占用：%1$s</string>
+    <string name="settings_cache_cleared">已清除缓存</string>
+    <string name="settings_other">其他</string>
+    <string name="settings_about">关于与免责声明</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_reload">重新加载站点配置</string>
+    <string name="settings_reload_done">站点配置已更新</string>
+    <string name="settings_img_host">图床：%1$s</string>
+    <string name="settings_probing">正在探测可用线路…</string>
+    <string name="settings_cache_calculating">计算中…</string>
+
+    <!-- 关于 -->
+    <string name="about_title">关于 JMComicL</string>
+    <string name="about_intro">JMComicL（Legacy）是一个面向老旧 Android 设备的原生漫画阅读客户端，使用 Kotlin 与 Java 混合编写，最低支持 Android 4.4（API 19），支持 armeabi-v7a 与 arm64-v8a。</string>
+    <string name="about_repo">项目地址</string>
+    <string name="about_repo_url">https://github.com/WanliuStudio/JMComic-Legacy</string>
+    <string name="about_ack_url">https://github.com/wenxig/jmcomic-source-code</string>
+    <string name="about_license">开源协议</string>
+    <string name="about_license_value">CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）</string>
+    <string name="about_ack">致谢</string>
+    <string name="about_ack_value">接口行为与协议流程参考自 GitHub 项目：\nhttps://github.com/wenxig/jmcomic-source-code\n本工程为独立重写，未复制该仓库的源码文件、资源、包名或类名；应用图标与部分界面图标由项目所有者另行提供。</string>
+    <string name="about_disclaimer">免责声明</string>
+    <string name="about_disclaimer_value">1. 本应用为第三方开源客户端，与任何漫画平台、版权方均无隶属或合作关系。\n\n2. 本应用不存储、不制作、不分发任何漫画内容，所有内容均由第三方网络接口提供；版权归原作者及权利人所有。\n\n3. 原参考软件为闭源网络漫画软件，内容可能包含成人向信息；使用者应自行确认已年满 18 周岁，并遵守所在地法律法规。\n\n4. 本应用仅供个人学习、技术研究与交流使用，严禁用于任何商业用途或违法用途。\n\n5. 本项目采用 CC BY-NC-SA 4.0 协议发布，目的在于明确禁止商业使用；任何因使用本应用产生的直接或间接损失、法律风险，均由使用者自行承担。\n\n6. 若权利人认为本项目侵犯其合法权益，请通过 GitHub Issue 联系，我们将及时处理。</string>
+    <string name="about_open_failed">无法打开链接</string>
+
+    <!-- 提示 -->
+    <string name="toast_need_login">请先登录</string>
+    <string name="toast_network_fail">网络请求失败，请稍后重试</string>
+    <string name="toast_auth_expired">登录状态已失效，请重新登录</string>
+    <string name="toast_host_changed">线路已切换</string>
+    <string name="toast_no_host">没有可用线路，请检查网络</string>
+</resources>
