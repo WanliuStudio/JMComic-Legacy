@@ -32,10 +32,14 @@ public final class HttpTransport {
     private final OkHttpClient client;
 
     public HttpTransport() {
+        this(8, 18);
+    }
+
+    public HttpTransport(int connectSeconds, int readSeconds) {
         OkHttpClient.Builder builder = new OkHttpClient.Builder()
-                .connectTimeout(8, TimeUnit.SECONDS)
-                .readTimeout(18, TimeUnit.SECONDS)
-                .writeTimeout(18, TimeUnit.SECONDS)
+                .connectTimeout(connectSeconds, TimeUnit.SECONDS)
+                .readTimeout(readSeconds, TimeUnit.SECONDS)
+                .writeTimeout(readSeconds, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
                 .followRedirects(true)
                 .followSslRedirects(true);

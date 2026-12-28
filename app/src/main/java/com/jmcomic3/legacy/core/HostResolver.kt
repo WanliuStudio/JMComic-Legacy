@@ -1,9 +1,9 @@
 package com.jmcomic3.legacy.core
 
 import com.jmcomic3.legacy.compat.CryptoBox
+import com.jmcomic3.legacy.compat.HttpTransport
 import com.jmcomic3.legacy.model.ServerEntry
 import com.jmcomic3.legacy.model.SettingData
-import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -34,6 +34,9 @@ object HostResolver {
         ServerEntry("www.cdnutc.me", "線路7")
     )
 
+    /** Short timeouts so dead lines fail fast while the user is choosing one. */
+    private val probeTransport = HttpTransport(4, 8)
+
     data class BootstrapResult(
         val host: String,
         val setting: SettingData,
@@ -42,8 +45,47 @@ object HostResolver {
 
     fun builtinHosts(): List<ServerEntry> = BUILTIN_HOSTS
 
+    /**
+     * Builds the ordered, de-duplicated candidate list: manual host (optional),
+     * the currently selected line, hosts from the encrypted bootstrap file and
+     * finally the built-in fallbacks.
+     */
+    fun collectCandidates(manualHost: String? = null): List<ServerEntry> {
+        val discovered = fetchServers()
+        val labelByHost = HashMap<String, String>()
+        for (entry in discovered) {
+            val host = Session.normalizeHost(entry.host)
+            if (!entry.label.isNullOrEmpty()) labelByHost[host] = entry.label
+        }
+        for (builtin in BUILTIN_HOSTS) {
+            val host = Session.normalizeHost(builtin.host)
+            if (!labelByHost.containsKey(host) && !builtin.label.isNullOrEmpty()) {
+                labelByHost[host] = builtin.label
+            }
+        }
+        val raw = ArrayList<ServerEntry>()
+        if (!manualHost.isNullOrEmpty()) {
+            val host = Session.normalizeHost(manualHost)
+            raw.add(ServerEntry(host, "手動線路"))
+        }
+        if (Session.host.isNotEmpty()) {
+            val host = Session.normalizeHost(Session.host)
+            raw.add(ServerEntry(host, labelByHost[host] ?: "當前線路"))
+        }
+        raw.addAll(discovered)
+        raw.addAll(BUILTIN_HOSTS)
+        val dedup = LinkedHashMap<String, ServerEntry>()
+        for (entry in raw) {
+            val host = Session.normalizeHost(entry.host)
+            if (host.isNotEmpty() && !dedup.containsKey(host)) {
+                dedup[host] = ServerEntry(host, entry.label ?: labelByHost[host])
+            }
+        }
+        return dedup.values.toList()
+    }
+
     fun fetchServers(): List<ServerEntry> {
-        val transport = ApiClient.transport()
+        val transport = probeTransport
         for (url in DOMAIN_SERVERS) {
             try {
                 val res = transport.get(url, emptyMap())
@@ -79,17 +121,19 @@ object HostResolver {
         return emptyList()
     }
 
+    fun probe(host: String, shuntKey: String): SettingData? = probe(host, shuntKey, probeTransport)
+
     /**
      * Probes a single host with the setting endpoint. Returns null when the
      * host is unreachable or answers with an unexpected payload.
      */
-    fun probe(host: String, shuntKey: String): SettingData? {
+    fun probe(host: String, shuntKey: String, transport: HttpTransport): SettingData? {
         val base = Session.normalizeHost(host)
         if (base.isEmpty()) return null
         return try {
             val timestamp = System.currentTimeMillis() / 1000L
             val headers = ApiClient.buildHeaders(timestamp)
-            val res = ApiClient.transport().getWithQuery(
+            val res = transport.getWithQuery(
                 "$base/setting",
                 mapOf(
                     "app_img_shunt" to shuntKey,
@@ -121,25 +165,11 @@ object HostResolver {
         manualHost: String? = null,
         onProgress: (String) -> Unit = {}
     ): BootstrapResult {
-        val servers = ArrayList<ServerEntry>()
-        if (!manualHost.isNullOrEmpty()) {
-            servers.add(ServerEntry(Session.normalizeHost(manualHost), "手動線路"))
-        }
-        if (Session.host.isNotEmpty()) {
-            servers.add(ServerEntry(Session.host, "當前線路"))
-        }
         onProgress("resolve")
-        servers.addAll(fetchServers())
-        for (builtin in BUILTIN_HOSTS) {
-            val normalized = Session.normalizeHost(builtin.host)
-            if (servers.none { Session.normalizeHost(it.host) == normalized }) {
-                servers.add(builtin)
-            }
-        }
-        val tried = HashSet<String>()
+        val servers = collectCandidates(manualHost)
         for (entry in servers) {
             val base = Session.normalizeHost(entry.host)
-            if (base.isEmpty() || !tried.add(base)) continue
+            if (base.isEmpty()) continue
             onProgress(base)
             val setting = probe(base, shuntKey)
             if (setting != null) {
