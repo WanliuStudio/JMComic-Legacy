@@ -2,65 +2,65 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bar_dark"
+    android:background="@color/splash_bg"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingLeft="20dp"
-    android:paddingTop="36dp"
-    android:paddingRight="20dp"
-    android:paddingBottom="18dp">
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textColor="@color/brand_orange"
-        android:textSize="32sp"
-        android:textStyle="bold" />
+    <FrameLayout
+        android:id="@+id/adBox"
+        android:layout_width="300dp"
+        android:layout_height="250dp"
+        android:layout_marginTop="28dp"
+        android:background="@color/cover_placeholder"
+        android:visibility="gone">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="@string/app_subtitle"
-        android:textColor="#9E9E9E"
-        android:textSize="13sp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        <ImageView
+            android:id="@+id/adImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop" />
 
         <TextView
-            android:id="@+id/tvLineTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/splash_choose_line"
+            android:id="@+id/adBadge"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="top|start"
+            android:layout_marginLeft="6dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_ad_badge"
+            android:gravity="center"
+            android:text="@string/splash_ad_label"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
-
-        <ProgressBar
-            android:id="@+id/splashProgress"
-            android:layout_width="20dp"
-            android:layout_height="20dp" />
-    </LinearLayout>
+    </FrameLayout>
 
     <TextView
-        android:layout_width="match_parent"
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="18dp"
+        android:text="@string/splash_choose_line"
+        android:textColor="@color/splash_text"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/tvHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
         android:text="@string/splash_line_hint"
-        android:textColor="#9E9E9E"
+        android:textColor="@color/splash_text"
         android:textSize="12sp" />
 
     <ScrollView
         android:id="@+id/lineScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:layout_weight="1"
         android:scrollbars="none">
 
@@ -68,54 +68,8 @@
             android:id="@+id/lineContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
     </ScrollView>
-
-    <TextView
-        android:id="@+id/splashStatus"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="center"
-        android:lineSpacingMultiplier="1.2"
-        android:text="@string/splash_resolving"
-        android:textColor="#BDBDBD"
-        android:textSize="13sp" />
-
-    <LinearLayout
-        android:id="@+id/splashActions"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="12dp"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/btnManual"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="12dp"
-            android:background="@drawable/bg_chip"
-            android:paddingLeft="18dp"
-            android:paddingTop="9dp"
-            android:paddingRight="18dp"
-            android:paddingBottom="9dp"
-            android:text="@string/splash_manual_host"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/btnRetry"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_read_button"
-            android:paddingLeft="18dp"
-            android:paddingTop="9dp"
-            android:paddingRight="18dp"
-            android:paddingBottom="9dp"
-            android:text="@string/common_retry"
-            android:textColor="@color/white"
-            android:textSize="14sp" />
-    </LinearLayout>
 </LinearLayout>

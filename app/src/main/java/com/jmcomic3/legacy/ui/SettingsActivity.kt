@@ -28,7 +28,6 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.btnBack.setOnClickListener { finish() }
-        binding.tvLineAuto.setOnClickListener { autoSelectLine() }
         binding.tvLineCustom.setOnClickListener { showCustomHostDialog() }
         binding.rowReaderMode.setOnClickListener { showReaderModeDialog() }
         binding.swVolume.isChecked = Prefs.volumeKeyPage
@@ -93,19 +92,6 @@ class SettingsActivity : AppCompatActivity() {
                 toast(R.string.settings_reload_done)
             }.onFailure { error ->
                 refreshUi()
-                toast(error.userMessage(this))
-            }
-        }
-    }
-
-    private fun autoSelectLine() {
-        toast(R.string.settings_probing)
-        val shunt = Session.shuntKey
-        Async.run({ HostResolver.bootstrap(shunt, null) }) { result ->
-            result.onSuccess { boot ->
-                toast(getString(R.string.settings_line_switch_ok, boot.host))
-                refreshUi()
-            }.onFailure { error ->
                 toast(error.userMessage(this))
             }
         }

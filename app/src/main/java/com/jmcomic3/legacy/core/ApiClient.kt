@@ -17,6 +17,7 @@ import com.jmcomic3.legacy.model.PageResult
 import com.jmcomic3.legacy.model.PromoteGroup
 import com.jmcomic3.legacy.model.SearchResult
 import com.jmcomic3.legacy.model.SettingData
+import com.jmcomic3.legacy.model.SplashAd
 import com.jmcomic3.legacy.model.User
 import com.jmcomic3.legacy.model.WeekData
 import com.jmcomic3.legacy.model.flag
@@ -165,6 +166,43 @@ object ApiClient {
         val data = SettingData.parse(obj, obj.toString())
         if (data.version.isNotEmpty()) appVersion = data.version
         return data
+    }
+
+    /**
+     * Fetches the splash advertisement from an explicit line. This runs before
+     * the user has chosen a line, so it cannot go through {@link #request}
+     * (which requires a session host).
+     */
+    fun fetchSplashAd(host: String): SplashAd? {
+        val base = Session.normalizeHost(host)
+        if (base.isEmpty()) return null
+        return try {
+            val timestamp = System.currentTimeMillis() / 1000L
+            val headers = buildHeaders(timestamp)
+            val result = transport.getWithQuery("$base/ad_content_all", emptyMap(), headers)
+            if (result.status != 200) return null
+            val json = JSONObject(result.body)
+            if (json.optInt("code", -1) != 200) return null
+            val raw = json.opt("data")
+            if (raw !is String || raw.isEmpty()) return null
+            val text = CryptoBox.aesEcbDecrypt(raw, CryptoBox.md5Hex(APP_SECRET))
+            val data = JSONObject(text)
+            val group = data.optJSONObject("app_splash") ?: return null
+            val advs = group.optJSONArray("advs") ?: return null
+            for (i in 0 until advs.length()) {
+                val adv = advs.optJSONObject(i) ?: continue
+                val html = adv.optString("adv_text")
+                val image = Regex("(?i)<img[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']")
+                    .find(html)?.groupValues?.get(1)?.replace("&amp;", "&")
+                if (image.isNullOrEmpty()) continue
+                val link = Regex("(?i)<a[^>]+href\\s*=\\s*[\"']([^\"']+)[\"']")
+                    .find(html)?.groupValues?.get(1)?.replace("&amp;", "&").orEmpty()
+                return SplashAd(image, link, adv.optString("adv_name"))
+            }
+            null
+        } catch (e: Exception) {
+            null
+        }
     }
 
     fun promote(): List<PromoteGroup> {

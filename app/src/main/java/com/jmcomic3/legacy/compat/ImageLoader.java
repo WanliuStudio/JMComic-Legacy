@@ -102,7 +102,7 @@ public final class ImageLoader {
             diskDir.mkdirs();
         }
         this.client = new OkHttpClient.Builder()
-                .connectTimeout(6, TimeUnit.SECONDS)
+                .connectTimeout(4, TimeUnit.SECONDS)
                 .readTimeout(18, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(false)
                 .build();
@@ -150,13 +150,19 @@ public final class ImageLoader {
      */
     public void setEndpoints(String refererHost, String imageHost) {
         this.refererHost = refererHost;
+        // Mirror hosts go first: the primary imageHost rotates often and some
+        // legacy networks reset TLS on the jmdanjonproxy.* domains, so trying
+        // the known mirrors before it avoids a multi-second dead timeout.
         List<String> hosts = new ArrayList<>();
-        if (!TextUtils.isEmpty(imageHost)) {
-            hosts.add(trimSlash(imageHost));
-        }
         for (String host : DEFAULT_IMAGE_HOSTS) {
             if (!hosts.contains(host)) {
                 hosts.add(host);
+            }
+        }
+        if (!TextUtils.isEmpty(imageHost)) {
+            String primary = trimSlash(imageHost);
+            if (!hosts.contains(primary)) {
+                hosts.add(primary);
             }
         }
         fallbackHosts.clear();

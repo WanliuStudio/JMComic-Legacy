@@ -447,6 +447,12 @@ data class ReadProgress(
     }
 }
 
+data class SplashAd(
+    val imageUrl: String,
+    val clickUrl: String,
+    val name: String
+)
+
 fun parseComicList(array: JSONArray?): List<Comic> {
     if (array == null) return emptyList()
     val out = ArrayList<Comic>(array.length())

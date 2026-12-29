@@ -37,18 +37,16 @@
     <string name="splash_manual_host">手动输入线路</string>
     <string name="splash_manual_hint">例如 https://www.example.com</string>
     <string name="splash_manual_invalid">请输入以 http:// 或 https:// 开头的地址</string>
-    <string name="splash_choose_line">选择线路</string>
-    <string name="splash_line_hint">点击线路可手动切换，不通会自动换下一条</string>
+    <string name="splash_choose_line">请选择网络</string>
+    <string name="splash_line_hint">* 如果不能连接或不能截图，请尝试切换线路</string>
     <string name="splash_probing_all">正在检测可用线路…</string>
     <string name="splash_line_idle">等待检测</string>
-    <string name="splash_line_probing">检测中…</string>
-    <string name="splash_line_ok">可用</string>
-    <string name="splash_line_fail">不可用</string>
+    <string name="splash_line_probing">检测中</string>
+    <string name="splash_line_ok">顺畅</string>
+    <string name="splash_line_fail">不通</string>
     <string name="splash_line_current">当前线路</string>
-    <string name="splash_auto_entering">即将进入：%1$s（点击其他线路可切换）</string>
-    <string name="splash_switching">正在检测 %1$s …</string>
-    <string name="splash_line_selected">已选择 %1$s，正在进入…</string>
-    <string name="splash_line_fail_toast">%1$s 不通，已自动切换线路</string>
+    <string name="splash_line_fail_toast">%1$s 不通，请尝试切换其他线路</string>
+    <string name="splash_ad_label">AD</string>
 
     <!-- 底部导航 -->
     <string name="nav_home">首页</string>
@@ -225,7 +223,6 @@
     <string name="settings_title">设置</string>
     <string name="settings_line">线路</string>
     <string name="settings_line_current">当前线路：%1$s</string>
-    <string name="settings_line_auto">自动选择（重新探测）</string>
     <string name="settings_line_custom">手动输入线路…</string>
     <string name="settings_line_switch_ok">已切换到 %1$s</string>
     <string name="settings_line_switch_fail">线路不可用：%1$s</string>
