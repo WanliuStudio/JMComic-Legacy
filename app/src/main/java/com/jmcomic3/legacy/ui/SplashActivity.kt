@@ -206,7 +206,7 @@ class SplashActivity : AppCompatActivity() {
             Session.updateServers(lines)
             Session.updateHost(host)
             Session.updateSetting(setting)
-            startActivity(Intent(this, MainActivity::class.java))
+            startActivity(Intent(this, AgeGateActivity::class.java))
             finish()
         }
         pendingEnter = runnable

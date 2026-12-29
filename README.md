@@ -47,6 +47,7 @@ app/src/main/java/com/jmcomic3/legacy/
 ## 功能范围
 
 - **启动选线**：启动页以胶囊按钮列出全部已知线路并并行探测 `setting` 接口，实时显示「等待检测 / 检测中 / 顺畅 / 不通」；**不会自动选择或自动进入**，由用户点击线路后重新校验并进入主界面，不通则提示并留在当前页，可点击其他线路重试。页面顶部展示来自 `/ad_content_all`（`app_splash` 分组）的启动广告并标注 `AD`
+- **年龄确认页**：选线成功后强制进入（返回键无效），数据取自 `advertise_all`：顶部大图 `img.splash_top`、5 秒轮播横幅 `img.pop1_list`（`adv_type != 0` 时显示 `AD` 角标）、`link.exchange_link` 的 3×3 链接宫格（`first_links` + 随机 `second_links` 补足 `show_max`）；必须点击「我保证我已满18岁，确定进入！」后才进入主界面
 - **界面风格**：深色主题 + 橙色强调色，封面角标（更新/分类）、点赞与收藏悬浮按钮，贴近 Legacy 客户端的视觉语言；应用图标随项目附带。
 - **首页**：推荐轮播分组、最新更新分页、下拉刷新、图源快捷入口
 - **分类**：主/子分类、排序、热门标签、分页列表
@@ -58,13 +59,14 @@ app/src/main/java/com/jmcomic3/legacy/
 - **我的**：登录/注册、个人资料、收藏夹与观看历史（需登录）、本地最近阅读、设置、关于与免责声明
 - **设置**：手动输入线路切换、图源（shunt）选择、阅读默认方向与音量键翻页、图片缓存清理、站点配置重载
 
-本 Legacy 版本**不包含**视频、小说、游戏、博客等重资源模块，以保证在老旧机型上的体积与流畅度；广告仅保留启动页一处。
+本 Legacy 版本**不包含**视频、小说、游戏、博客等重资源模块，以保证在老旧机型上的体积与流畅度；广告仅保留启动页与年龄确认页（与原客户端封面流程一致）。
 
 ## 协议流程（简述）
 
 1. 从远端加密配置拉取可用 API 域名列表，失败时回退内置线路；启动页并行以 `setting` 探测全部线路并展示状态，用户点击线路后以该线路的 `setting` 响应获取图床地址与图源列表。
-2. 每次请求携带 `Token = md5(timestamp + 内置密钥)`、`Tokenparam = timestamp,version`，登录态附加 `Authorization` 与 `AVS` Cookie；响应 `data` 为 AES-256/ECB 密文，按同一时间戳派生的密钥解密。
-3. 阅读页图片按章节号与页文件名计算纵向分块数并还原被轮换的图块。
+2. 启动流程：`SplashActivity`（并行探测 `setting`、手动选线、`ad_content_all` 启动广告）→ `AgeGateActivity`（`advertise_all` 年龄确认页）→ `MainActivity`。
+3. 每次请求携带 `Token = md5(timestamp + 内置密钥)`、`Tokenparam = timestamp,version`，登录态附加 `Authorization` 与 `AVS` Cookie；响应 `data` 为 AES-256/ECB 密文，按同一时间戳派生的密钥解密。
+4. 阅读页图片按章节号与页文件名计算纵向分块数并还原被轮换的图块。
 
 ## 构建
 

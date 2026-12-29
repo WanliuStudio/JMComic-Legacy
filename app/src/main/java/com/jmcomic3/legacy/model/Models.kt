@@ -453,6 +453,26 @@ data class SplashAd(
     val name: String
 )
 
+data class AgeGateLink(
+    val text: String,
+    val link: String,
+    val color: String
+)
+
+data class AgeGateBanner(
+    val imageUrl: String,
+    val link: String,
+    val isAd: Boolean
+)
+
+data class AgeGateData(
+    val topImageUrl: String,
+    val topLink: String,
+    val topIsAd: Boolean,
+    val banners: List<AgeGateBanner>,
+    val links: List<AgeGateLink>
+)
+
 fun parseComicList(array: JSONArray?): List<Comic> {
     if (array == null) return emptyList()
     val out = ArrayList<Comic>(array.length())

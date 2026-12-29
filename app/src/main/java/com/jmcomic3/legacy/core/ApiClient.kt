@@ -3,6 +3,9 @@ package com.jmcomic3.legacy.core
 import com.jmcomic3.legacy.compat.CryptoBox
 import com.jmcomic3.legacy.compat.HttpTransport
 import com.jmcomic3.legacy.model.ActionResult
+import com.jmcomic3.legacy.model.AgeGateBanner
+import com.jmcomic3.legacy.model.AgeGateData
+import com.jmcomic3.legacy.model.AgeGateLink
 import com.jmcomic3.legacy.model.AlbumDetail
 import com.jmcomic3.legacy.model.CategoryData
 import com.jmcomic3.legacy.model.ChapterData
@@ -203,6 +206,104 @@ object ApiClient {
         } catch (e: Exception) {
             null
         }
+    }
+
+    /**
+     * Fetches the age confirmation cover page data: the top banner, the
+     * rotating sub-banner list and the 3x3 exchange link grid.
+     */
+    fun fetchAgeGate(): AgeGateData? {
+        var ip = "CN"
+        var lang = "CN"
+        var version = ""
+        try {
+            val raw = Session.setting?.rawJson
+            if (!raw.isNullOrEmpty()) {
+                val o = JSONObject(raw)
+                val country = o.optString("ipcountry")
+                if (country.isNotEmpty()) ip = country
+                if (o.optInt("is_cn", 1) == 0) lang = "TW"
+                version = o.optString("ad_cache_version")
+            }
+        } catch (e: Exception) {
+            // Fall back to the defaults above.
+        }
+        val res = request(
+            "advertise_all",
+            query = mapOf("lang" to lang, "ipcountry" to ip, "v" to version)
+        )
+        val data = res.data as? JSONObject ?: return null
+        val img = data.optJSONObject("img") ?: return null
+
+        fun resolve(url: String): String {
+            if (url.isEmpty()) return ""
+            if (url.startsWith("http://") || url.startsWith("https://")) return url
+            val host = Session.imgHost.ifEmpty { Session.host }.trimEnd('/')
+            if (host.isEmpty()) return url
+            return if (url.startsWith("/")) host + url else "$host/$url"
+        }
+
+        fun parseAd(adv: JSONObject): AgeGateBanner? {
+            val image = resolve(adv.str("img"))
+            if (image.isEmpty()) return null
+            return AgeGateBanner(
+                imageUrl = image,
+                link = adv.str("link"),
+                isAd = adv.str("adv_type").let { it.isNotEmpty() && it != "0" }
+            )
+        }
+
+        val topGroup = img.optJSONObject("splash_top")
+        val topAd = topGroup?.optJSONArray("advs")?.optJSONObject(0)?.let { parseAd(it) }
+
+        val banners = ArrayList<AgeGateBanner>()
+        val listGroup = img.optJSONObject("pop1_list")
+        val listArr = listGroup?.optJSONArray("advs")
+        if (listArr != null) {
+            for (i in 0 until listArr.length()) {
+                val adv = listArr.optJSONObject(i) ?: continue
+                parseAd(adv)?.let { banners.add(it) }
+            }
+        }
+
+        val links = ArrayList<AgeGateLink>()
+        val exchange = data.optJSONObject("link")?.optJSONObject("exchange_link")
+        val showMax = exchange?.optInt("show_max", 9)?.takeIf { it > 0 } ?: 9
+        val first = exchange?.optJSONArray("first_links")
+        if (first != null) {
+            for (i in 0 until first.length()) {
+                val item = first.optJSONObject(i) ?: continue
+                val text = item.str("text").ifEmpty { item.str("name") }
+                if (text.isEmpty()) continue
+                links.add(AgeGateLink(text, item.str("link"), item.str("color")))
+            }
+        }
+        val second = exchange?.optJSONArray("second_links")
+        if (second != null && links.size < showMax) {
+            val pool = ArrayList<AgeGateLink>()
+            for (i in 0 until second.length()) {
+                val item = second.optJSONObject(i) ?: continue
+                val text = item.str("text").ifEmpty { item.str("name") }
+                if (text.isEmpty()) continue
+                pool.add(AgeGateLink(text, item.str("link"), item.str("color")))
+            }
+            pool.shuffle()
+            for (item in pool) {
+                if (links.size >= showMax) break
+                links.add(item)
+            }
+        }
+        if (links.size > showMax) {
+            while (links.size > showMax) links.removeAt(links.size - 1)
+        }
+
+        return AgeGateData(
+            topImageUrl = topAd?.imageUrl.orEmpty(),
+            topLink = topAd?.link.orEmpty(),
+            topIsAd = topAd?.isAd ?: false,
+            banners = banners,
+            links = links
+        )
     }
 
     fun promote(): List<PromoteGroup> {
