@@ -346,11 +346,11 @@ object ApiClient {
     // Search / categories
     // ---------------------------------------------------------------------
 
-    fun search(query: String, page: Int, order: String): SearchResult {
+    fun search(query: String, page: Int, order: String, mainTag: Int = 0): SearchResult {
         val res = request(
             "search",
             query = mapOf(
-                "main_tag" to "0",
+                "main_tag" to mainTag.toString(),
                 "search_query" to query,
                 "page" to page.toString(),
                 "o" to order,

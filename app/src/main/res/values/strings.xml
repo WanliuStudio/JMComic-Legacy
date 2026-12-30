@@ -103,7 +103,24 @@
 
     <!-- 搜索 -->
     <string name="search_hint">搜索漫画名、作者、标签…</string>
-    <string name="search_history">搜索历史</string>
+    <string name="search_keyword_hint">搜索关键字</string>
+    <string name="search_type_adult">成人A漫</string>
+    <string name="search_type_anime">日动漫</string>
+    <string name="search_type_movie">小电影</string>
+    <string name="search_mode_site">站内搜索</string>
+    <string name="search_mode_work">作品</string>
+    <string name="search_mode_author">作者</string>
+    <string name="search_mode_tag">标签</string>
+    <string name="search_mode_character">登场人物</string>
+    <string name="search_best_posture">搜索的最佳姿态?</string>
+    <string name="search_hot_topics">热门成人主题</string>
+    <string name="search_record">搜索记录</string>
+    <string name="search_record_clear">清空搜索记录</string>
+    <string name="search_result_header">搜索“%1$s” 共 %2$d 条结果</string>
+    <string name="search_unsupported">Legacy 版本暂不支持该分类</string>
+    <string name="search_help_title">搜索的最佳姿态?</string>
+    <string name="search_help_body">站内搜索：在作品名、作者、标签等全部信息中查找。\n作品：按作品名称查找。\n作者：按作者名称查找。\n标签：按标签名称查找。\n登场人物：按角色名称查找。\n\n在搜索框输入关键字后按回车即可搜索；点击热门主题或搜索记录可快速搜索。</string>
+    <string name="search_history">搜索记录</string>
     <string name="search_clear_history">清空历史</string>
     <string name="search_clear_confirm">确定清空全部搜索历史？</string>
     <string name="search_hot_tags">热门标签</string>

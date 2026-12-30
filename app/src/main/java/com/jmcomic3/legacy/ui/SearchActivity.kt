@@ -2,9 +2,19 @@ package com.jmcomic3.legacy.ui
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -18,11 +28,15 @@ import com.jmcomic3.legacy.core.Prefs
 import com.jmcomic3.legacy.databinding.ActivitySearchBinding
 import com.jmcomic3.legacy.model.Comic
 import com.jmcomic3.legacy.ui.adapter.CarouselAdapter
-import com.jmcomic3.legacy.ui.widget.setVisible
 import com.jmcomic3.legacy.ui.adapter.CarouselItem
 import com.jmcomic3.legacy.ui.adapter.ComicGridAdapter
 import com.jmcomic3.legacy.ui.widget.makeChip
 
+/**
+ * Search page mirroring the legacy orange-header layout: keyword box, content
+ * type radios (成人A漫 / 日动漫 / 小电影), search mode radios (站内搜索 / 作品 /
+ * 作者 / 标签 / 登场人物), hot topics, search history rows and results.
+ */
 class SearchActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySearchBinding
@@ -38,6 +52,8 @@ class SearchActivity : AppCompatActivity() {
     private var loadingMore = false
     private var searching = false
     private var metaLoaded = false
+    private var typeIndex = 0
+    private var modeIndex = 0
 
     private val sortOptions = listOf(
         "" to R.string.cat_sort_latest,
@@ -46,11 +62,26 @@ class SearchActivity : AppCompatActivity() {
         "tf" to R.string.cat_sort_hearts
     )
 
+    private val typeLabels = intArrayOf(
+        R.string.search_type_adult,
+        R.string.search_type_anime,
+        R.string.search_type_movie
+    )
+
+    private val modeLabels = intArrayOf(
+        R.string.search_mode_site,
+        R.string.search_mode_work,
+        R.string.search_mode_author,
+        R.string.search_mode_tag,
+        R.string.search_mode_character
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySearchBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { goBack() }
+        binding.btnHelp.setOnClickListener { showHelp() }
 
         resultAdapter = ComicGridAdapter(onClick = { openDetail(it.id) })
         binding.resultRecycler.layoutManager = GridLayoutManager(this, 3)
@@ -67,7 +98,6 @@ class SearchActivity : AppCompatActivity() {
 
         binding.resultRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand_orange))
         binding.resultRefresh.setOnRefreshListener { doSearch(activeQuery, false) }
-        binding.btnSearch.setOnClickListener { submitInput() }
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 submitInput()
@@ -76,17 +106,21 @@ class SearchActivity : AppCompatActivity() {
                 false
             }
         }
-        binding.btnClearHistory.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setMessage(R.string.search_clear_confirm)
-                .setPositiveButton(R.string.common_confirm) { _, _ ->
-                    Prefs.clearSearchHistory()
-                    buildHistory()
-                }
-                .setNegativeButton(R.string.common_cancel, null)
-                .show()
+        binding.searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                binding.btnClearInput.visibility =
+                    if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
+            }
+        })
+        binding.btnClearInput.setOnClickListener {
+            binding.searchInput.setText("")
+            showDiscover()
         }
 
+        rebuildTypeRow()
+        rebuildModeRow()
         buildSortRow()
         buildHistory()
         loadMeta()
@@ -101,10 +135,114 @@ class SearchActivity : AppCompatActivity() {
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        goBack()
+    }
+
+    private fun goBack() {
+        if (binding.resultPanel.visibility == View.VISIBLE) {
+            binding.searchInput.setText("")
+            showDiscover()
+        } else {
+            finish()
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Header radios
+    // ---------------------------------------------------------------------
+
+    private fun rebuildTypeRow() {
+        val row = binding.typeGroup
+        row.removeAllViews()
+        for (i in typeLabels.indices) {
+            val item = makeRadioItem(getString(typeLabels[i]), typeIndex == i, true) {
+                if (typeIndex != i) {
+                    typeIndex = i
+                    rebuildTypeRow()
+                    reSearchIfNeeded()
+                }
+            }
+            row.addView(item)
+        }
+    }
+
+    private fun rebuildModeRow() {
+        val flow = binding.modeFlow
+        flow.removeAllViews()
+        for (i in modeLabels.indices) {
+            val item = makeRadioItem(getString(modeLabels[i]), modeIndex == i, false) {
+                if (modeIndex != i) {
+                    modeIndex = i
+                    rebuildModeRow()
+                    reSearchIfNeeded()
+                }
+            }
+            flow.addView(item)
+        }
+    }
+
+    private fun makeRadioItem(text: String, selected: Boolean, spaced: Boolean, onClick: () -> Unit): LinearLayout {
+        val item = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            setPadding(dp(2), dp(6), dp(2), dp(6))
+            if (spaced) {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { rightMargin = dp(8) }
+            }
+            setOnClickListener { onClick() }
+        }
+        val circle = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(18), dp(18))
+            setImageResource(if (selected) R.drawable.radio_on else R.drawable.radio_off)
+        }
+        val label = TextView(this).apply {
+            this.text = text
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = dp(6) }
+        }
+        item.addView(circle)
+        item.addView(label)
+        return item
+    }
+
+    private fun reSearchIfNeeded() {
+        if (activeQuery.isNotEmpty() && binding.resultPanel.visibility == View.VISIBLE) {
+            if (typeIndex != 0) {
+                toast(R.string.search_unsupported)
+                return
+            }
+            doSearch(activeQuery, false)
+        }
+    }
+
+    private fun showHelp() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.search_help_title)
+            .setMessage(R.string.search_help_body)
+            .setPositiveButton(R.string.common_confirm, null)
+            .show()
+    }
+
+    // ---------------------------------------------------------------------
+    // Search actions
+    // ---------------------------------------------------------------------
+
     private fun submitInput() {
         val text = binding.searchInput.text?.toString()?.trim().orEmpty()
         if (text.isEmpty()) {
             showDiscover()
+        } else if (typeIndex != 0) {
+            toast(R.string.search_unsupported)
         } else {
             doSearch(text, true)
         }
@@ -155,9 +293,9 @@ class SearchActivity : AppCompatActivity() {
                     }
                 }
             }
-            val params = android.view.ViewGroup.MarginLayoutParams(
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            val params = ViewGroup.MarginLayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
             params.rightMargin = dp(8)
             binding.sortRow.addView(chip, params)
@@ -165,40 +303,75 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun buildHistory() {
-        binding.historyFlow.removeAllViews()
+        val list = binding.historyList
+        list.removeAllViews()
         val history = Prefs.searchHistory
-        binding.btnClearHistory.setVisible(history.isNotEmpty())
+        binding.historySection.visible(history.isNotEmpty())
         for (query in history) {
-            val chip = makeChip(query, false) {
-                binding.searchInput.setText(query)
-                binding.searchInput.setSelection(query.length)
-                doSearch(query, false)
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
             }
-            val params = android.view.ViewGroup.MarginLayoutParams(
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            params.rightMargin = dp(8)
-            params.bottomMargin = dp(8)
-            binding.historyFlow.addView(chip, params)
+            val label = TextView(this).apply {
+                text = query
+                setTextColor(Color.WHITE)
+                textSize = 15f
+                setPadding(dp(12), dp(15), dp(8), dp(15))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener {
+                    binding.searchInput.setText(query)
+                    binding.searchInput.setSelection(query.length)
+                    doSearch(query, true)
+                }
+            }
+            val delete = ImageView(this).apply {
+                setImageResource(R.drawable.ic_close)
+                setColorFilter(0xFF9E9E9E.toInt())
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+                setOnClickListener {
+                    Prefs.removeSearchHistory(query)
+                    buildHistory()
+                }
+            }
+            row.addView(label)
+            row.addView(delete)
+            list.addView(row)
+            list.addView(View(this).apply {
+                setBackgroundColor(0xFF3D3D3D.toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(1)
+                )
+            })
         }
     }
 
     private fun buildHotFlow() {
         binding.hotFlow.removeAllViews()
         for (tag in hotTags) {
-            val chip = makeChip(tag, false) {
-                binding.searchInput.setText(tag)
-                binding.searchInput.setSelection(tag.length)
-                doSearch(tag, false)
+            val chip = TextView(this).apply {
+                text = "#$tag"
+                setTextColor(Color.WHITE)
+                textSize = 13f
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                setBackgroundResource(R.drawable.bg_search_tag)
+                setOnClickListener {
+                    binding.searchInput.setText(tag)
+                    binding.searchInput.setSelection(tag.length)
+                    if (typeIndex != 0) {
+                        toast(R.string.search_unsupported)
+                    } else {
+                        doSearch(tag, true)
+                    }
+                }
             }
-            val params = android.view.ViewGroup.MarginLayoutParams(
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            params.rightMargin = dp(8)
-            params.bottomMargin = dp(8)
-            binding.hotFlow.addView(chip, params)
+            binding.hotFlow.addView(chip)
         }
     }
 
@@ -222,7 +395,8 @@ class SearchActivity : AppCompatActivity() {
             binding.stateView.showLoading(getString(R.string.common_loading))
         }
         val order = sortOrder
-        Async.run({ ApiClient.search(trimmed, 1, order) }) { result ->
+        val tag = modeIndex
+        Async.run({ ApiClient.search(trimmed, 1, order, tag) }) { result ->
             searching = false
             binding.resultRefresh.isRefreshing = false
             result.onSuccess { searchResult ->
@@ -238,7 +412,8 @@ class SearchActivity : AppCompatActivity() {
                 total = searchResult.total
                 hasMore = searchResult.content.size >= 40 && results.size < total
                 resultAdapter.submit(results)
-                binding.resultCount.text = getString(R.string.search_result_total, total)
+                binding.resultCount.text =
+                    getString(R.string.search_result_header, activeQuery, total)
                 if (results.isEmpty()) {
                     binding.stateView.showEmpty(getString(R.string.search_empty))
                 } else {
@@ -263,7 +438,8 @@ class SearchActivity : AppCompatActivity() {
         val nextPage = page + 1
         val order = sortOrder
         val query = activeQuery
-        Async.run({ ApiClient.search(query, nextPage, order) }) { result ->
+        val tag = modeIndex
+        Async.run({ ApiClient.search(query, nextPage, order, tag) }) { result ->
             loadingMore = false
             result.onSuccess { searchResult ->
                 if (searchResult.content.isEmpty()) {
@@ -274,7 +450,8 @@ class SearchActivity : AppCompatActivity() {
                     total = searchResult.total
                     hasMore = searchResult.content.size >= 40 && results.size < total
                     resultAdapter.append(searchResult.content)
-                    binding.resultCount.text = getString(R.string.search_result_total, total)
+                    binding.resultCount.text =
+                        getString(R.string.search_result_header, activeQuery, total)
                 }
             }
         }
@@ -282,6 +459,10 @@ class SearchActivity : AppCompatActivity() {
 
     private fun openDetail(id: String) {
         startActivity(Intent(this, DetailActivity::class.java).putExtra(DetailActivity.EXTRA_ID, id))
+    }
+
+    private fun View.visible(show: Boolean) {
+        visibility = if (show) View.VISIBLE else View.GONE
     }
 
     companion object {
