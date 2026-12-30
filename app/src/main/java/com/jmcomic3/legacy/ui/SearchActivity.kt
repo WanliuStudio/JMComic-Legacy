@@ -63,9 +63,7 @@ class SearchActivity : AppCompatActivity() {
     )
 
     private val typeLabels = intArrayOf(
-        R.string.search_type_adult,
-        R.string.search_type_anime,
-        R.string.search_type_movie
+        R.string.search_type_adult
     )
 
     private val modeLabels = intArrayOf(
@@ -217,10 +215,6 @@ class SearchActivity : AppCompatActivity() {
 
     private fun reSearchIfNeeded() {
         if (activeQuery.isNotEmpty() && binding.resultPanel.visibility == View.VISIBLE) {
-            if (typeIndex != 0) {
-                toast(R.string.search_unsupported)
-                return
-            }
             doSearch(activeQuery, false)
         }
     }
@@ -241,8 +235,6 @@ class SearchActivity : AppCompatActivity() {
         val text = binding.searchInput.text?.toString()?.trim().orEmpty()
         if (text.isEmpty()) {
             showDiscover()
-        } else if (typeIndex != 0) {
-            toast(R.string.search_unsupported)
         } else {
             doSearch(text, true)
         }
@@ -364,11 +356,7 @@ class SearchActivity : AppCompatActivity() {
                 setOnClickListener {
                     binding.searchInput.setText(tag)
                     binding.searchInput.setSelection(tag.length)
-                    if (typeIndex != 0) {
-                        toast(R.string.search_unsupported)
-                    } else {
-                        doSearch(tag, true)
-                    }
+                    doSearch(tag, true)
                 }
             }
             binding.hotFlow.addView(chip)
