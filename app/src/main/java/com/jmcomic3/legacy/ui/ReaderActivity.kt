@@ -5,11 +5,9 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -31,7 +29,6 @@ import com.jmcomic3.legacy.model.ChapterData
 import com.jmcomic3.legacy.model.ChapterImage
 import com.jmcomic3.legacy.model.ReadProgress
 import com.jmcomic3.legacy.model.SeriesItem
-import com.jmcomic3.legacy.model.Shunt
 import com.jmcomic3.legacy.ui.widget.PageImageView
 import com.jmcomic3.legacy.ui.widget.setVisible
 
@@ -102,10 +99,9 @@ class ReaderActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
         binding.btnShare.setOnClickListener { shareComic() }
-        binding.btnFlash.setOnClickListener { showSourceDialog() }
-        binding.btnCloseSource.setOnClickListener { hideSourceDialog() }
-        binding.sourceDialogRoot.setOnClickListener { hideSourceDialog() }
-        binding.sourceDialogCard.setOnClickListener { }
+        binding.btnFlash.setOnClickListener {
+            SourcePicker.show(this, onChanged = { loadChapter(chapterId, currentPage + 1) })
+        }
         binding.btnDirection.setOnClickListener { toggleMode() }
         binding.btnChapters.setOnClickListener { showChapterDialog() }
         binding.btnComments.setOnClickListener { openComments() }
@@ -298,81 +294,6 @@ class ReaderActivity : AppCompatActivity() {
         ImageViewCompat.setImageTintList(binding.icLike, ColorStateList.valueOf(if (isLiked) accent else white))
         binding.tvFavorite.setTextColor(if (isFavorite) accent else white)
         binding.tvLike.setTextColor(if (isLiked) accent else white)
-    }
-
-    private fun showSourceDialog() {
-        val list = ArrayList<Shunt>(Session.setting?.shunts.orEmpty())
-        if (list.isEmpty()) {
-            for (i in 1..4) list.add(Shunt("图源$i", i.toString()))
-        }
-        val selected = Prefs.shuntKey.ifEmpty { "1" }.toIntOrNull() ?: 1
-        binding.sourceList.removeAllViews()
-        for (item in list) {
-            val active = (item.key.toIntOrNull() ?: -1) == selected
-            val button = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(46)
-                ).apply { topMargin = dp(12) }
-                gravity = android.view.Gravity.CENTER
-                text = item.title
-                textSize = 14f
-                setTextColor(Color.WHITE)
-                background = ContextCompat.getDrawable(
-                    this@ReaderActivity,
-                    if (active) R.drawable.bg_source_option_selected else R.drawable.bg_source_option
-                )
-                setOnClickListener { changeSource(item) }
-            }
-            binding.sourceList.addView(button)
-        }
-        binding.sourceDialogRoot.visible()
-    }
-
-    private fun hideSourceDialog() {
-        binding.sourceDialogRoot.gone()
-    }
-
-    private fun changeSource(item: Shunt) {
-        hideSourceDialog()
-        if (item.key == Prefs.shuntKey) return
-        val key = item.key
-        val express = if (key == "0") "on" else ""
-        binding.loadingBox.visible()
-        binding.errorBox.gone()
-        binding.readerRecycler.gone()
-        Async.run({
-            val setting = ApiClient.fetchSetting(key, express)
-            Session.updateSetting(setting)
-            ApiClient.chapterRead(chapterId, key)
-        }) { result ->
-            result.onSuccess { data ->
-                Prefs.shuntKey = key
-                chapter = data
-                val pages = data.images
-                total = pages.size
-                if (pages.isEmpty()) {
-                    binding.loadingBox.gone()
-                    binding.errorBox.visible()
-                    binding.tvError.setText(R.string.reader_empty)
-                    return@run
-                }
-                binding.tvTitle.text = data.name.ifEmpty { "JM${data.id}" }
-                adapter.setData(pages, data.id, data.scrambleId)
-                setupLayoutManager()
-                val keep = currentPage.coerceIn(0, total - 1)
-                binding.loadingBox.gone()
-                binding.errorBox.gone()
-                binding.readerRecycler.visible()
-                binding.readerRecycler.post { goToPage(keep) }
-                updateProgressUi()
-                toast(getString(R.string.reader_source_changed, item.title))
-            }.onFailure { error ->
-                binding.loadingBox.gone()
-                binding.errorBox.visible()
-                binding.tvError.text = error.userMessage(this)
-            }
-        }
     }
 
     private fun showChapterDialog() {

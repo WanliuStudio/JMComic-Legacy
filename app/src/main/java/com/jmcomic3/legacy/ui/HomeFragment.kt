@@ -58,7 +58,7 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), SearchActivity::class.java))
         }
         binding.btnShunt.setOnClickListener {
-            startActivity(Intent(requireContext(), SettingsActivity::class.java))
+            SourcePicker.show(requireActivity(), onChanged = { refreshAll() })
         }
         binding.btnWeek.setOnClickListener {
             (activity as? MainActivity)?.selectTab(2)

@@ -33,7 +33,7 @@ object AnnouncementClient {
 
     fun fetchIfNeeded(force: Boolean = false): List<Announcement> {
         val now = System.currentTimeMillis()
-        if (!force && now - Prefs.announcementFetchedAt < CACHE_TTL_MS) {
+        if (!force && Prefs.announcementJson.isNotEmpty() && now - Prefs.announcementFetchedAt < CACHE_TTL_MS) {
             return cached()
         }
         for (url in SOURCES) {
@@ -45,7 +45,7 @@ object AnnouncementClient {
                 Prefs.announcementFetchedAt = now
                 return parsed
             } catch (e: Exception) {
-                // Try the next GitHub host.
+                android.util.Log.w("AnnouncementClient", "Failed to fetch $url", e)
             }
         }
         Prefs.announcementFetchedAt = now - CACHE_TTL_MS + RETRY_AFTER_FAILURE_MS

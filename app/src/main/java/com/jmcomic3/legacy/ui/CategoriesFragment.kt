@@ -65,7 +65,7 @@ class CategoriesFragment : Fragment() {
             startActivity(Intent(requireContext(), SearchActivity::class.java))
         }
         binding.btnShunt.setOnClickListener {
-            startActivity(Intent(requireContext(), SettingsActivity::class.java))
+            SourcePicker.show(requireActivity(), onChanged = { loadList() })
         }
         binding.btnWeek.setOnClickListener {
             (activity as? MainActivity)?.selectTab(2)
