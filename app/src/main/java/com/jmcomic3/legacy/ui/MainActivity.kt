@@ -3,14 +3,19 @@ package com.jmcomic3.legacy.ui
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import com.jmcomic3.legacy.BuildConfig
 import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.core.ApiClient
+import com.jmcomic3.legacy.core.AnnouncementClient
 import com.jmcomic3.legacy.core.Async
+import com.jmcomic3.legacy.core.Prefs
 import com.jmcomic3.legacy.core.Session
 import com.jmcomic3.legacy.databinding.ActivityMainBinding
+import com.jmcomic3.legacy.model.Announcement
 
 class MainActivity : AppCompatActivity() {
 
@@ -18,6 +23,7 @@ class MainActivity : AppCompatActivity() {
     private var currentTab = -1
     private lateinit var navIcons: Array<ImageView>
     private lateinit var navLabels: Array<TextView>
+    private var activeAnnouncement: Announcement? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,10 +42,19 @@ class MainActivity : AppCompatActivity() {
         binding.navWeek.setOnClickListener { selectTab(2) }
         binding.navForum.setOnClickListener { selectTab(3) }
         binding.navMine.setOnClickListener { selectTab(4) }
+        binding.announcementBanner.setOnClickListener {
+            activeAnnouncement?.let { showAnnouncementDialog(it, false) }
+        }
+        binding.btnAnnouncementClose.setOnClickListener {
+            activeAnnouncement?.let { Prefs.markAnnouncementRead(it.id) }
+            activeAnnouncement = null
+            binding.announcementBanner.gone()
+        }
         selectTab(savedInstanceState?.getInt(KEY_TAB, 0) ?: 0)
         if (Session.setting == null) {
             refreshSetting()
         }
+        checkAnnouncements()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -92,6 +107,49 @@ class MainActivity : AppCompatActivity() {
         Async.run({ ApiClient.fetchSetting(shunt) }) { result ->
             result.onSuccess { Session.updateSetting(it) }
         }
+    }
+
+    /** Pulls repository notices from GitHub Raw and shows unread ones. */
+    private fun checkAnnouncements() {
+        Async.run({ AnnouncementClient.fetchIfNeeded() }) { result ->
+            val notices = result.getOrDefault(emptyList())
+            val read = Prefs.readAnnouncementIds()
+            val pending = notices.filter {
+                it.appliesTo(BuildConfig.VERSION_CODE) && !read.contains(it.id)
+            }
+            val mandatory = pending.firstOrNull { it.mandatory }
+            if (mandatory != null) {
+                showAnnouncementDialog(mandatory, required = true)
+                return@run
+            }
+            pending.firstOrNull()?.let { showBanner(it) }
+        }
+    }
+
+    private fun showBanner(notice: Announcement) {
+        activeAnnouncement = notice
+        binding.tvAnnouncementTitle.text = notice.title.ifEmpty { notice.content }
+        binding.announcementBanner.visible()
+    }
+
+    private fun showAnnouncementDialog(notice: Announcement, required: Boolean) {
+        Prefs.markAnnouncementRead(notice.id)
+        activeAnnouncement = null
+        binding.announcementBanner.gone()
+        val builder = AlertDialog.Builder(this)
+            .setTitle(
+                if (notice.title.isNotEmpty()) notice.title
+                else getString(R.string.announcement_required_title)
+            )
+            .setMessage(notice.content)
+            .setPositiveButton(R.string.announcement_ack, null)
+        if (notice.url.isNotEmpty()) {
+            builder.setNeutralButton(
+                notice.urlLabel.ifEmpty { getString(R.string.announcement_open_link) }
+            ) { _, _ -> openUrl(notice.url) }
+        }
+        if (required) builder.setCancelable(false)
+        builder.show()
     }
 
     companion object {

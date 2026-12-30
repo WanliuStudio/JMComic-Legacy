@@ -78,6 +78,36 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 首次启动会探测全部线路并等待你手动选择；若网络环境特殊，可在「设置 → 线路」中手动输入 API 主机地址。
 
+## 分支说明与公告通道
+
+- **`master` 分支**：客户端源代码。**要修改代码、编译或提交 PR，请 clone `master` 分支**：
+  ```bash
+  git clone -b master https://github.com/WanliuStudio/JMComic-Legacy.git
+  ```
+- **`announcement` 分支**：独立的公告分支（orphan 分支，不含源代码），只保存一份 `announcements.json`。发布公告只往该分支提交，因此**公告提交不会混进 `master` 的源代码历史**，也不需要任何自建服务器。
+
+### 如何发布公告
+
+在 `announcement` 分支编辑 `announcements.json`，在 `announcements` 数组头部按时间倒序追加一条，然后提交并 push 到 `origin announcement`。客户端启动后从 GitHub Raw 拉取：
+
+```
+https://raw.githubusercontent.com/WanliuStudio/JMComic-Legacy/announcement/announcements.json
+```
+
+客户端按 `id` 去重，仅展示未读且版本匹配的公告；断网时使用本地缓存，不阻塞启动。
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 唯一标识，客户端靠它避免重复弹窗，必填 |
+| `title` | 公告标题 |
+| `content` | 公告正文（纯文本，支持换行） |
+| `url` / `urlLabel` | 可选跳转链接及按钮文字 |
+| `minVersionCode` / `maxVersionCode` | 生效版本号范围，`maxVersionCode = 0` 表示无上限 |
+| `mandatory` | `true` 时以不可关闭弹窗强制展示；日常公告建议 `false`，只显示首页顶部横幅 |
+| `publishedAt` | 发布日期，仅作记录 |
+
+历史公告会保留在 `announcements.json` 与 Git 历史中，客户端只读取最近 20 条，不会重复打扰用户；如需给文件瘦身，可将旧条目移入同分支的 `archive.json`，客户端不读取归档文件。
+
 ## 致谢
 
 接口行为与协议流程参考自 GitHub 项目：

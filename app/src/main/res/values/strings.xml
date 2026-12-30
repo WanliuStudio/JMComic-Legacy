@@ -29,6 +29,11 @@
     <string name="common_male">男</string>
     <string name="common_female">女</string>
 
+    <!-- 项目公告 -->
+    <string name="announcement_open_link">查看链接</string>
+    <string name="announcement_ack">我知道了</string>
+    <string name="announcement_required_title">重要公告</string>
+
     <!-- 启动 -->
     <string name="splash_resolving">正在解析可用线路…</string>
     <string name="splash_probing">正在连接 %1$s …</string>

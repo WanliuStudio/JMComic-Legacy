@@ -28,6 +28,9 @@ object Prefs {
     private const val KEY_READ_CHAPTERS_PREFIX = "read_ch_"
     private const val KEY_LIKED = "liked_ids"
     private const val KEY_PROGRESS_PREFIX = "progress_"
+    private const val KEY_ANNOUNCEMENT = "announcement_json"
+    private const val KEY_ANNOUNCEMENT_FETCHED = "announcement_fetched_at"
+    private const val KEY_ANNOUNCEMENT_READ = "announcement_read"
     private const val MAX_RECENT = 40
 
     private lateinit var sp: SharedPreferences
@@ -126,6 +129,36 @@ object Prefs {
         val arr = JSONArray()
         set.forEach { arr.put(it) }
         sp.edit().putString(KEY_LIKED, arr.toString()).apply()
+    }
+
+    var announcementJson: String
+        get() = sp.getString(KEY_ANNOUNCEMENT, "") ?: ""
+        set(value) = sp.edit().putString(KEY_ANNOUNCEMENT, value).apply()
+
+    var announcementFetchedAt: Long
+        get() = sp.getLong(KEY_ANNOUNCEMENT_FETCHED, 0L)
+        set(value) = sp.edit().putLong(KEY_ANNOUNCEMENT_FETCHED, value).apply()
+
+    fun readAnnouncementIds(): Set<String> {
+        val raw = sp.getString(KEY_ANNOUNCEMENT_READ, "") ?: ""
+        if (raw.isEmpty()) return emptySet()
+        return try {
+            val arr = JSONArray(raw)
+            val out = HashSet<String>()
+            for (i in 0 until arr.length()) out.add(arr.optString(i))
+            out
+        } catch (e: Exception) {
+            emptySet()
+        }
+    }
+
+    fun markAnnouncementRead(id: String) {
+        if (id.isEmpty()) return
+        val set = readAnnouncementIds().toMutableSet()
+        if (!set.add(id)) return
+        val arr = JSONArray()
+        set.forEach { arr.put(it) }
+        sp.edit().putString(KEY_ANNOUNCEMENT_READ, arr.toString()).apply()
     }
 
     fun readChapters(albumId: String): Set<String> {
