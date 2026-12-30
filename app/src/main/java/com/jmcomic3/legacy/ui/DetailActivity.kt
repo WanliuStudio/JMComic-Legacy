@@ -80,7 +80,7 @@ class DetailActivity : AppCompatActivity() {
         }
         binding.btnMoreComments.setOnClickListener { loadComments(false) }
 
-        switchTab(0)
+        switchTab(intent.getIntExtra(EXTRA_TAB, 0).coerceIn(0, 2))
         loadDetail()
     }
 
@@ -507,6 +507,7 @@ class DetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ID = "album_id"
+        const val EXTRA_TAB = "tab"
         private const val COMMENT_PAGE_SIZE = 20
     }
 }

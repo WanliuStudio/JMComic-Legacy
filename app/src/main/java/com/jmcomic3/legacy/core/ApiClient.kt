@@ -158,11 +158,11 @@ object ApiClient {
     // Site setting / home
     // ---------------------------------------------------------------------
 
-    fun fetchSetting(shuntKey: String): SettingData {
+    fun fetchSetting(shuntKey: String, express: String = ""): SettingData {
         val now = (System.currentTimeMillis() / 1000L).toString()
         val res = request(
             "setting",
-            query = mapOf("app_img_shunt" to shuntKey, "t" to now, "express" to ""),
+            query = mapOf("app_img_shunt" to shuntKey, "t" to now, "express" to express),
             isPost = false
         )
         val obj = res.data as? JSONObject ?: throw ApiException(-1, "設定資料格式錯誤")
@@ -403,8 +403,13 @@ object ApiClient {
         return AlbumDetail.from(obj)
     }
 
-    fun chapterRead(id: String): ChapterData {
-        val res = request("comic_read", query = mapOf("id" to id))
+    fun chapterRead(id: String, shuntKey: String = ""): ChapterData {
+        val query = HashMap<String, String>()
+        query["id"] = id
+        if (shuntKey.isNotEmpty() && shuntKey != "0") {
+            query["app_img_shunt"] = shuntKey
+        }
+        val res = request("comic_read", query = query)
         val obj = res.data as? JSONObject ?: throw ApiException(-1, "章節資料格式錯誤")
         return ChapterData.from(obj)
     }

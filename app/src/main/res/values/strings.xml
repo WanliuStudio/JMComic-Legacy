@@ -175,6 +175,12 @@
     <string name="reader_retry_page">加载失败，点击重试</string>
     <string name="reader_first_chapter">已经是第一话</string>
     <string name="reader_last_chapter">已经是最后一话</string>
+    <string name="reader_switch_source">切换图源</string>
+    <string name="reader_fast_track">快速通道</string>
+    <string name="reader_source_changed">已切换到 %1$s</string>
+    <string name="reader_direction_horizontal">左右阅读</string>
+    <string name="reader_direction_vertical">直向阅读</string>
+    <string name="reader_like">喜欢</string>
 
     <!-- 下载 -->
     <string name="download_title">下载</string>

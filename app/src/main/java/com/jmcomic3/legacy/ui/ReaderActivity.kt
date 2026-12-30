@@ -1,5 +1,7 @@
 package com.jmcomic3.legacy.ui
 
+import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
@@ -7,9 +9,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.SeekBar
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -25,6 +31,7 @@ import com.jmcomic3.legacy.model.ChapterData
 import com.jmcomic3.legacy.model.ChapterImage
 import com.jmcomic3.legacy.model.ReadProgress
 import com.jmcomic3.legacy.model.SeriesItem
+import com.jmcomic3.legacy.model.Shunt
 import com.jmcomic3.legacy.ui.widget.PageImageView
 import com.jmcomic3.legacy.ui.widget.setVisible
 
@@ -44,6 +51,9 @@ class ReaderActivity : AppCompatActivity() {
     private var currentPage = 0
     private var overlayVisible = true
     private var seekTracking = false
+    private var isFavorite = false
+    private var isLiked = false
+    private var actionRunning = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,16 +101,16 @@ class ReaderActivity : AppCompatActivity() {
         })
 
         binding.btnBack.setOnClickListener { finish() }
-        binding.btnMode.setOnClickListener { toggleMode() }
+        binding.btnShare.setOnClickListener { shareComic() }
+        binding.btnFlash.setOnClickListener { showSourceDialog() }
+        binding.btnCloseSource.setOnClickListener { hideSourceDialog() }
+        binding.sourceDialogRoot.setOnClickListener { hideSourceDialog() }
+        binding.sourceDialogCard.setOnClickListener { }
+        binding.btnDirection.setOnClickListener { toggleMode() }
         binding.btnChapters.setOnClickListener { showChapterDialog() }
-        binding.btnPrev.setOnClickListener {
-            val prev = prevChapter()
-            if (prev == null) toast(R.string.reader_first_chapter) else switchChapter(prev)
-        }
-        binding.btnNext.setOnClickListener {
-            val next = nextChapter()
-            if (next == null) toast(R.string.reader_last_chapter) else switchChapter(next)
-        }
+        binding.btnComments.setOnClickListener { openComments() }
+        binding.btnFavorite.setOnClickListener { doFavorite() }
+        binding.btnLike.setOnClickListener { doLike() }
         binding.btnRetryError.setOnClickListener { loadChapter(chapterId, null) }
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -119,8 +129,9 @@ class ReaderActivity : AppCompatActivity() {
             }
         })
 
-        updateModeLabel()
+        updateDirectionUi()
         updateProgressUi()
+        updateSocialUi()
 
         val progress = Prefs.readProgress(albumId)
         val resumePage = if (progress != null && progress.chapterId == chapterId) progress.page else null
@@ -158,8 +169,9 @@ class ReaderActivity : AppCompatActivity() {
             result.onSuccess { data ->
                 album = data
                 series = data.series
-                updateChapterButtons()
-                updateProgressUi()
+                isFavorite = data.favorite
+                isLiked = data.liked || Prefs.likedIds().contains(id)
+                updateSocialUi()
                 if (chapter != null) saveProgress()
             }
         }
@@ -170,9 +182,12 @@ class ReaderActivity : AppCompatActivity() {
         binding.loadingBox.visible()
         binding.errorBox.gone()
         binding.readerRecycler.gone()
-        Async.run({ ApiClient.chapterRead(id) }) { result ->
+        Async.run({ ApiClient.chapterRead(id, Session.shuntKey) }) { result ->
             result.onSuccess { data ->
                 chapter = data
+                isFavorite = data.favorite
+                isLiked = data.liked || Prefs.likedIds().contains(effectiveAlbumId())
+                updateSocialUi()
                 val pages = data.images
                 total = pages.size
                 if (pages.isEmpty()) {
@@ -191,7 +206,6 @@ class ReaderActivity : AppCompatActivity() {
                 binding.readerRecycler.visible()
                 binding.readerRecycler.post { goToPage(start) }
                 updateProgressUi()
-                updateChapterButtons()
                 saveProgress()
                 if (albumId.isEmpty() && data.seriesId.isNotEmpty()) {
                     albumId = data.seriesId
@@ -219,15 +233,17 @@ class ReaderActivity : AppCompatActivity() {
     private fun toggleMode() {
         horizontal = !horizontal
         Prefs.readerHorizontal = horizontal
-        updateModeLabel()
+        updateDirectionUi()
         adapter.notifyDataSetChanged()
         setupLayoutManager()
         val target = currentPage
         binding.readerRecycler.post { goToPage(target) }
     }
 
-    private fun updateModeLabel() {
-        binding.btnMode.setText(if (horizontal) R.string.reader_horizontal else R.string.reader_vertical)
+    private fun updateDirectionUi() {
+        binding.tvDirection.setText(
+            if (horizontal) R.string.reader_direction_vertical else R.string.reader_direction_horizontal
+        )
     }
 
     private fun goToPage(index: Int) {
@@ -256,42 +272,107 @@ class ReaderActivity : AppCompatActivity() {
     private fun updateProgressUi() {
         val b = binding
         if (total <= 0) {
-            b.tvProgress.text = ""
-            b.tvPageInfo.text = ""
+            b.tvPageCurrent.text = ""
+            b.tvPageTotal.text = ""
+            b.seekBar.max = 0
             return
         }
         val index = currentPage.coerceIn(0, total - 1)
-        b.tvProgress.text = getString(R.string.reader_page_indicator, index + 1, total)
+        b.tvPageCurrent.text = (index + 1).toString()
+        b.tvPageTotal.text = total.toString()
         if (!seekTracking) {
             b.seekBar.max = (total - 1).coerceAtLeast(0)
             b.seekBar.progress = index
         }
-        val current = series.firstOrNull { it.id == chapterId }
-        b.tvPageInfo.text = if (current != null) getString(R.string.detail_episode, current.sort) else ""
-        updateChapterButtons()
     }
 
-    private fun updateChapterButtons() {
-        val hasPrev = prevChapter() != null
-        val hasNext = nextChapter() != null
-        binding.btnPrev.alpha = if (hasPrev) 1f else 0.35f
-        binding.btnNext.alpha = if (hasNext) 1f else 0.35f
+    private fun effectiveAlbumId(): String {
+        if (albumId.isNotEmpty()) return albumId
+        return chapter?.seriesId.orEmpty()
     }
 
-    private fun prevChapter(): SeriesItem? {
-        val index = series.indexOfFirst { it.id == chapterId }
-        return if (index > 0) series[index - 1] else null
+    private fun updateSocialUi() {
+        val accent = ContextCompat.getColor(this, R.color.brand_orange)
+        val white = Color.WHITE
+        ImageViewCompat.setImageTintList(binding.icFavorite, ColorStateList.valueOf(if (isFavorite) accent else white))
+        ImageViewCompat.setImageTintList(binding.icLike, ColorStateList.valueOf(if (isLiked) accent else white))
+        binding.tvFavorite.setTextColor(if (isFavorite) accent else white)
+        binding.tvLike.setTextColor(if (isLiked) accent else white)
     }
 
-    private fun nextChapter(): SeriesItem? {
-        val index = series.indexOfFirst { it.id == chapterId }
-        return if (index >= 0 && index < series.size - 1) series[index + 1] else null
+    private fun showSourceDialog() {
+        val list = ArrayList<Shunt>(Session.setting?.shunts.orEmpty())
+        if (list.isEmpty()) {
+            for (i in 1..4) list.add(Shunt("图源$i", i.toString()))
+        }
+        val selected = Prefs.shuntKey.ifEmpty { "1" }.toIntOrNull() ?: 1
+        binding.sourceList.removeAllViews()
+        for (item in list) {
+            val active = (item.key.toIntOrNull() ?: -1) == selected
+            val button = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(46)
+                ).apply { topMargin = dp(12) }
+                gravity = android.view.Gravity.CENTER
+                text = item.title
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                background = ContextCompat.getDrawable(
+                    this@ReaderActivity,
+                    if (active) R.drawable.bg_source_option_selected else R.drawable.bg_source_option
+                )
+                setOnClickListener { changeSource(item) }
+            }
+            binding.sourceList.addView(button)
+        }
+        binding.sourceDialogRoot.visible()
     }
 
-    private fun switchChapter(item: SeriesItem) {
-        if (item.id == chapterId) return
-        saveProgress()
-        loadChapter(item.id, null)
+    private fun hideSourceDialog() {
+        binding.sourceDialogRoot.gone()
+    }
+
+    private fun changeSource(item: Shunt) {
+        hideSourceDialog()
+        if (item.key == Prefs.shuntKey) return
+        val key = item.key
+        val express = if (key == "0") "on" else ""
+        binding.loadingBox.visible()
+        binding.errorBox.gone()
+        binding.readerRecycler.gone()
+        Async.run({
+            val setting = ApiClient.fetchSetting(key, express)
+            Session.updateSetting(setting)
+            ApiClient.chapterRead(chapterId, key)
+        }) { result ->
+            result.onSuccess { data ->
+                Prefs.shuntKey = key
+                chapter = data
+                val pages = data.images
+                total = pages.size
+                if (pages.isEmpty()) {
+                    binding.loadingBox.gone()
+                    binding.errorBox.visible()
+                    binding.tvError.setText(R.string.reader_empty)
+                    return@run
+                }
+                binding.tvTitle.text = data.name.ifEmpty { "JM${data.id}" }
+                adapter.setData(pages, data.id, data.scrambleId)
+                setupLayoutManager()
+                val keep = currentPage.coerceIn(0, total - 1)
+                binding.loadingBox.gone()
+                binding.errorBox.gone()
+                binding.readerRecycler.visible()
+                binding.readerRecycler.post { goToPage(keep) }
+                updateProgressUi()
+                toast(getString(R.string.reader_source_changed, item.title))
+            }.onFailure { error ->
+                binding.loadingBox.gone()
+                binding.errorBox.visible()
+                binding.tvError.text = error.userMessage(this)
+            }
+        }
     }
 
     private fun showChapterDialog() {
@@ -317,9 +398,90 @@ class ReaderActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun switchChapter(item: SeriesItem) {
+        if (item.id == chapterId) return
+        saveProgress()
+        loadChapter(item.id, null)
+    }
+
+    private fun openComments() {
+        val aid = effectiveAlbumId()
+        if (aid.isEmpty()) {
+            toast(R.string.detail_no_series)
+            return
+        }
+        startActivity(
+            Intent(this, DetailActivity::class.java)
+                .putExtra(DetailActivity.EXTRA_ID, aid)
+                .putExtra(DetailActivity.EXTRA_TAB, 2)
+        )
+    }
+
+    private fun doFavorite() {
+        val aid = effectiveAlbumId()
+        if (aid.isEmpty()) return
+        if (!Session.isLoggedIn) {
+            toast(R.string.toast_need_login)
+            startActivity(Intent(this, LoginActivity::class.java))
+            return
+        }
+        if (actionRunning) return
+        actionRunning = true
+        Async.run({ ApiClient.addFavorite(aid) }) { result ->
+            actionRunning = false
+            result.onSuccess { toggle ->
+                if (toggle.status == "ok") {
+                    val added = toggle.type == "add" || toggle.type == "edit" || toggle.type == "move"
+                    isFavorite = added
+                    updateSocialUi()
+                    toast(
+                        toggle.msg.ifEmpty {
+                            getString(if (added) R.string.detail_favorite_added else R.string.detail_favorite_removed)
+                        }
+                    )
+                } else {
+                    toast(toggle.msg.ifEmpty { getString(R.string.toast_network_fail) })
+                }
+            }.onFailure { error ->
+                toast(error.userMessage(this))
+            }
+        }
+    }
+
+    private fun doLike() {
+        val aid = effectiveAlbumId()
+        if (aid.isEmpty()) return
+        if (isLiked || Prefs.likedIds().contains(aid)) {
+            toast(R.string.detail_liked)
+            return
+        }
+        if (actionRunning) return
+        actionRunning = true
+        Async.run({ ApiClient.like(aid) }) { result ->
+            actionRunning = false
+            result.onSuccess { like ->
+                Prefs.addLikedId(aid)
+                isLiked = true
+                updateSocialUi()
+                toast(like.msg.ifEmpty { getString(R.string.detail_liked) })
+            }.onFailure { error ->
+                toast(error.userMessage(this))
+            }
+        }
+    }
+
+    private fun shareComic() {
+        val aid = effectiveAlbumId()
+        val text = (binding.tvTitle.text.toString() + "\n" + Session.shareUrl(aid)).trim()
+        val intent = Intent(Intent.ACTION_SEND)
+        intent.type = "text/plain"
+        intent.putExtra(Intent.EXTRA_TEXT, text)
+        startActivity(Intent.createChooser(intent, getString(R.string.common_share)))
+    }
+
     private fun saveProgress() {
         val data = chapter ?: return
-        val aid = albumId.ifEmpty { data.seriesId }
+        val aid = effectiveAlbumId()
         if (aid.isEmpty()) return
         val progress = ReadProgress(
             albumId = aid,
@@ -368,7 +530,7 @@ class ReaderActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder {
             val view = PageImageView(parent.context)
             view.scaleType = ImageView.ScaleType.FIT_CENTER
-            view.setBackgroundColor(if (viewType == TYPE_HORIZONTAL) Color.BLACK else 0xFF111111.toInt())
+            view.setBackgroundColor(if (viewType == TYPE_HORIZONTAL) Color.BLACK else Color.WHITE)
             val params = if (viewType == TYPE_HORIZONTAL) {
                 RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
