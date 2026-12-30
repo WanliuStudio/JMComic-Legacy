@@ -1,0 +1,15 @@
+{
+  "announcements": [
+    {
+      "id": "2026-12-30-project-notice",
+      "title": "JMComicL 项目公告",
+      "content": "JMComicL 是面向老旧 Android 设备的独立重写客户端，采用 CC BY-NC-SA 4.0 协议发布，仅供个人学习、技术研究与交流使用，严禁任何商业用途。\n\n本公告由 GitHub 仓库 announcement 分支的 announcements.json 直接下发，不依赖任何自建服务器，也不会混入 master 的源代码提交历史。维护者追加新条目并提交后，客户端下次启动即可收到。",
+      "url": "https://github.com/WanliuStudio/JMComic-Legacy",
+      "urlLabel": "查看项目仓库",
+      "minVersionCode": 1,
+      "maxVersionCode": 0,
+      "mandatory": false,
+      "publishedAt": "2026-12-30"
+    }
+  ]
+}
