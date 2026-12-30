@@ -419,14 +419,21 @@ class ReaderActivity : AppCompatActivity() {
 
     private fun toggleOverlay() {
         overlayVisible = !overlayVisible
+        val views = listOf(binding.topBar, binding.bottomBar, binding.btnFlash)
         if (overlayVisible) {
-            binding.topBar.visible()
-            binding.bottomBar.visible()
-            binding.topBar.animate().alpha(1f).setDuration(180).start()
-            binding.bottomBar.animate().alpha(1f).setDuration(180).start()
+            for (view in views) {
+                view.animate().cancel()
+                view.alpha = 0f
+                view.visible()
+                view.animate().alpha(1f).setDuration(180).start()
+            }
         } else {
-            binding.topBar.animate().alpha(0f).setDuration(180).withEndAction { binding.topBar.gone() }.start()
-            binding.bottomBar.animate().alpha(0f).setDuration(180).withEndAction { binding.bottomBar.gone() }.start()
+            for (view in views) {
+                view.animate().cancel()
+                view.animate().alpha(0f).setDuration(180).withEndAction {
+                    if (!overlayVisible) view.gone()
+                }.start()
+            }
         }
     }
 
