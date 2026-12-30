@@ -10,10 +10,10 @@ import org.json.JSONObject
  * project-owned backend, no API token and no rate-limited REST endpoint.
  *
  * <p>Reads the dedicated orphan branch {@code announcement} so notice commits
- * never enter the source tree's history. Uses raw.githubusercontent.com as the
- * primary source and the github.com /raw/ path as a fallback. Results are
- * cached locally so the app stays quiet when offline and does not hit GitHub
- * on every launch.</p>
+ * never enter the source tree's history. Uses GitHub Raw first, then public
+ * jsDelivr CDN mirrors of the same repository branch for networks where GitHub
+ * HTTPS is blocked. Results are cached locally so the app stays quiet when
+ * offline and does not hit the network on every launch.</p>
  */
 object AnnouncementClient {
 
@@ -23,7 +23,9 @@ object AnnouncementClient {
 
     private val SOURCES = listOf(
         "https://raw.githubusercontent.com/WanliuStudio/JMComic-Legacy/announcement/announcements.json",
-        "https://github.com/WanliuStudio/JMComic-Legacy/raw/announcement/announcements.json"
+        "https://github.com/WanliuStudio/JMComic-Legacy/raw/announcement/announcements.json",
+        "https://cdn.jsdelivr.net/gh/WanliuStudio/JMComic-Legacy@announcement/announcements.json",
+        "https://fastly.jsdelivr.net/gh/WanliuStudio/JMComic-Legacy@announcement/announcements.json"
     )
 
     private val transport = HttpTransport(4, 8)

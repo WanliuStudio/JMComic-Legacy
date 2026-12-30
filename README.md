@@ -94,7 +94,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 https://raw.githubusercontent.com/WanliuStudio/JMComic-Legacy/announcement/announcements.json
 ```
 
-客户端按 `id` 去重，仅展示未读且版本匹配的公告；断网时使用本地缓存，不阻塞启动。
+客户端按 `id` 去重，仅展示未读且版本匹配的公告；断网时使用本地缓存，不阻塞启动。若所在网络直连 GitHub HTTPS 不通，客户端会依次回退到公开 jsDelivr CDN 读取同一仓库分支的同一文件（不依赖任何自建服务器；CDN 缓存可能导致新公告有短暂延迟）。
 
 | 字段 | 说明 |
 | --- | --- |
