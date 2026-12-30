@@ -3,7 +3,6 @@ package com.jmcomic3.legacy.core
 import com.jmcomic3.legacy.compat.CryptoBox
 import com.jmcomic3.legacy.compat.HttpTransport
 import com.jmcomic3.legacy.model.ActionResult
-import com.jmcomic3.legacy.model.AgeGateBanner
 import com.jmcomic3.legacy.model.AgeGateData
 import com.jmcomic3.legacy.model.AgeGateLink
 import com.jmcomic3.legacy.model.AlbumDetail
@@ -20,7 +19,6 @@ import com.jmcomic3.legacy.model.PageResult
 import com.jmcomic3.legacy.model.PromoteGroup
 import com.jmcomic3.legacy.model.SearchResult
 import com.jmcomic3.legacy.model.SettingData
-import com.jmcomic3.legacy.model.SplashAd
 import com.jmcomic3.legacy.model.User
 import com.jmcomic3.legacy.model.WeekData
 import com.jmcomic3.legacy.model.flag
@@ -172,45 +170,8 @@ object ApiClient {
     }
 
     /**
-     * Fetches the splash advertisement from an explicit line. This runs before
-     * the user has chosen a line, so it cannot go through {@link #request}
-     * (which requires a session host).
-     */
-    fun fetchSplashAd(host: String): SplashAd? {
-        val base = Session.normalizeHost(host)
-        if (base.isEmpty()) return null
-        return try {
-            val timestamp = System.currentTimeMillis() / 1000L
-            val headers = buildHeaders(timestamp)
-            val result = transport.getWithQuery("$base/ad_content_all", emptyMap(), headers)
-            if (result.status != 200) return null
-            val json = JSONObject(result.body)
-            if (json.optInt("code", -1) != 200) return null
-            val raw = json.opt("data")
-            if (raw !is String || raw.isEmpty()) return null
-            val text = CryptoBox.aesEcbDecrypt(raw, CryptoBox.md5Hex(APP_SECRET))
-            val data = JSONObject(text)
-            val group = data.optJSONObject("app_splash") ?: return null
-            val advs = group.optJSONArray("advs") ?: return null
-            for (i in 0 until advs.length()) {
-                val adv = advs.optJSONObject(i) ?: continue
-                val html = adv.optString("adv_text")
-                val image = Regex("(?i)<img[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']")
-                    .find(html)?.groupValues?.get(1)?.replace("&amp;", "&")
-                if (image.isNullOrEmpty()) continue
-                val link = Regex("(?i)<a[^>]+href\\s*=\\s*[\"']([^\"']+)[\"']")
-                    .find(html)?.groupValues?.get(1)?.replace("&amp;", "&").orEmpty()
-                return SplashAd(image, link, adv.optString("adv_name"))
-            }
-            null
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    /**
-     * Fetches the age confirmation cover page data: the top banner, the
-     * rotating sub-banner list and the 3x3 exchange link grid.
+     * Fetches the age confirmation cover artwork and the 3x3 exchange link
+     * grid. No advertisement slots are parsed or displayed.
      */
     fun fetchAgeGate(): AgeGateData? {
         var ip = "CN"
@@ -243,28 +204,9 @@ object ApiClient {
             return if (url.startsWith("/")) host + url else "$host/$url"
         }
 
-        fun parseAd(adv: JSONObject): AgeGateBanner? {
-            val image = resolve(adv.str("img"))
-            if (image.isEmpty()) return null
-            return AgeGateBanner(
-                imageUrl = image,
-                link = adv.str("link"),
-                isAd = adv.str("adv_type").let { it.isNotEmpty() && it != "0" }
-            )
-        }
-
-        val topGroup = img.optJSONObject("splash_top")
-        val topAd = topGroup?.optJSONArray("advs")?.optJSONObject(0)?.let { parseAd(it) }
-
-        val banners = ArrayList<AgeGateBanner>()
-        val listGroup = img.optJSONObject("pop1_list")
-        val listArr = listGroup?.optJSONArray("advs")
-        if (listArr != null) {
-            for (i in 0 until listArr.length()) {
-                val adv = listArr.optJSONObject(i) ?: continue
-                parseAd(adv)?.let { banners.add(it) }
-            }
-        }
+        val topAdv = img.optJSONObject("splash_top")
+            ?.optJSONArray("advs")?.optJSONObject(0)
+        val topImageUrl = resolve(topAdv?.str("img").orEmpty())
 
         val links = ArrayList<AgeGateLink>()
         val exchange = data.optJSONObject("link")?.optJSONObject("exchange_link")
@@ -297,13 +239,7 @@ object ApiClient {
             while (links.size > showMax) links.removeAt(links.size - 1)
         }
 
-        return AgeGateData(
-            topImageUrl = topAd?.imageUrl.orEmpty(),
-            topLink = topAd?.link.orEmpty(),
-            topIsAd = topAd?.isAd ?: false,
-            banners = banners,
-            links = links
-        )
+        return AgeGateData(topImageUrl = topImageUrl, links = links)
     }
 
     fun promote(): List<PromoteGroup> {

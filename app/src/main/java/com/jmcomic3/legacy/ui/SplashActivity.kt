@@ -12,15 +12,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.jmcomic3.legacy.R
-import com.jmcomic3.legacy.compat.ImageLoader
-import com.jmcomic3.legacy.core.ApiClient
 import com.jmcomic3.legacy.core.Async
 import com.jmcomic3.legacy.core.HostResolver
 import com.jmcomic3.legacy.core.Session
 import com.jmcomic3.legacy.databinding.ActivitySplashBinding
 import com.jmcomic3.legacy.model.ServerEntry
 import com.jmcomic3.legacy.model.SettingData
-import com.jmcomic3.legacy.model.SplashAd
 
 /**
  * Startup page: a manual line selector.
@@ -44,7 +41,6 @@ class SplashActivity : AppCompatActivity() {
     private var selectedHost: String? = null
     private var generation = 0
     private var entering = false
-    private var adRequested = false
     private var pendingEnter: Runnable? = null
 
     private class LineRow(
@@ -72,14 +68,12 @@ class SplashActivity : AppCompatActivity() {
         val gen = generation
         entering = false
         selectedHost = null
-        adRequested = false
         cancelPendingEnter()
         lines.clear()
         statuses.clear()
         settings.clear()
         rows.clear()
         binding.lineContainer.removeAllViews()
-        binding.adBox.visibility = View.GONE
 
         Async.run({ HostResolver.collectCandidates(null) }) { result ->
             if (gen != generation) return@run
@@ -158,7 +152,6 @@ class SplashActivity : AppCompatActivity() {
                 settings[host] = setting
                 statuses[host] = STATUS_OK
                 updateRow(host)
-                maybeLoadAd(host, gen)
                 if (selectedHost == host) {
                     enterMain(host)
                 }
@@ -259,27 +252,6 @@ class SplashActivity : AppCompatActivity() {
         }
         row.dot.setBackgroundResource(dotRes)
         row.status.setText(textRes)
-    }
-
-    private fun maybeLoadAd(host: String, gen: Int) {
-        if (adRequested) return
-        adRequested = true
-        Async.run({ ApiClient.fetchSplashAd(host) }) { result ->
-            if (gen != generation) return@run
-            val ad = result.getOrNull() ?: return@run
-            showAd(ad)
-        }
-    }
-
-    private fun showAd(ad: SplashAd) {
-        val b = _binding() ?: return
-        b.adBox.visibility = View.VISIBLE
-        b.adBox.setOnClickListener {
-            if (ad.clickUrl.isNotEmpty()) {
-                openUrl(ad.clickUrl)
-            }
-        }
-        ImageLoader.get(this).loadCover(b.adImage, ad.imageUrl, dp(300), dp(250))
     }
 
     private fun labelOf(host: String): String {

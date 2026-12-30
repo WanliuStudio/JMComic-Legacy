@@ -8,40 +8,11 @@
     android:paddingLeft="16dp"
     android:paddingRight="16dp">
 
-    <FrameLayout
-        android:id="@+id/adBox"
-        android:layout_width="300dp"
-        android:layout_height="250dp"
-        android:layout_marginTop="28dp"
-        android:background="@color/cover_placeholder"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/adImage"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop" />
-
-        <TextView
-            android:id="@+id/adBadge"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_gravity="top|start"
-            android:layout_marginLeft="6dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_ad_badge"
-            android:gravity="center"
-            android:text="@string/splash_ad_label"
-            android:textColor="@color/white"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-    </FrameLayout>
-
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="28dp"
         android:text="@string/splash_choose_line"
         android:textColor="@color/splash_text"
         android:textSize="16sp" />

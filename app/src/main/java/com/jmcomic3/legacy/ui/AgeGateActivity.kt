@@ -17,33 +17,21 @@ import com.jmcomic3.legacy.core.ApiClient
 import com.jmcomic3.legacy.core.Async
 import com.jmcomic3.legacy.core.Session
 import com.jmcomic3.legacy.databinding.ActivityAgeGateBinding
-import com.jmcomic3.legacy.model.AgeGateBanner
 import com.jmcomic3.legacy.model.AgeGateData
 
 /**
  * Age confirmation cover shown after a line has been chosen and verified.
  *
- * <p>The top banner, rotating sub-banner and 3x3 link grid all come from the
- * {@code advertise_all} endpoint (same data the reference cover page uses).
- * The main screen is only started after the user taps the confirmation
- * button; the back key is intentionally ignored.</p>
+ * <p>The top welcome artwork and the 3x3 link grid come from the
+ * {@code advertise_all} endpoint. The main screen is only started after the
+ * user taps the confirmation button; the back key is intentionally ignored.
+ * No advertisements are displayed.</p>
  */
 class AgeGateActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAgeGateBinding
     private val handler = Handler(Looper.getMainLooper())
-    private val banners = ArrayList<AgeGateBanner>()
-    private var bannerIndex = 0
     private var entering = false
-
-    private val rotateBanner = object : Runnable {
-        override fun run() {
-            if (banners.size <= 1 || isFinishing) return
-            bannerIndex = (bannerIndex + 1) % banners.size
-            showBanner(bannerIndex)
-            handler.postDelayed(this, BANNER_INTERVAL)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,40 +65,11 @@ class AgeGateActivity : AppCompatActivity() {
     private fun bind(data: AgeGateData) {
         if (data.topImageUrl.isNotEmpty()) {
             binding.topBox.visibility = View.VISIBLE
-            binding.topBadge.visibility = if (data.topIsAd) View.VISIBLE else View.GONE
-            binding.topBox.setOnClickListener {
-                if (data.topLink.isNotEmpty()) openUrl(data.topLink)
-            }
             ImageLoader.get(this).loadCover(binding.topImage, data.topImageUrl, dp(300), dp(300))
         } else {
             binding.topBox.visibility = View.GONE
         }
-
-        banners.clear()
-        banners.addAll(data.banners)
-        if (banners.isEmpty()) {
-            binding.bannerBox.visibility = View.GONE
-        } else {
-            binding.bannerBox.visibility = View.VISIBLE
-            bannerIndex = 0
-            showBanner(0)
-            binding.bannerBox.setOnClickListener {
-                val banner = banners.getOrNull(bannerIndex) ?: return@setOnClickListener
-                if (banner.link.isNotEmpty()) openUrl(banner.link)
-            }
-            handler.removeCallbacks(rotateBanner)
-            if (banners.size > 1) {
-                handler.postDelayed(rotateBanner, BANNER_INTERVAL)
-            }
-        }
-
         buildGrid(data)
-    }
-
-    private fun showBanner(index: Int) {
-        val banner = banners.getOrNull(index) ?: return
-        binding.bannerBadge.visibility = if (banner.isAd) View.VISIBLE else View.GONE
-        ImageLoader.get(this).loadCover(binding.bannerImage, banner.imageUrl, dp(360), dp(84))
     }
 
     private fun buildGrid(data: AgeGateData) {
@@ -174,7 +133,6 @@ class AgeGateActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val BANNER_INTERVAL = 5000L
         private const val ENTER_DELAY = 220L
     }
 }
