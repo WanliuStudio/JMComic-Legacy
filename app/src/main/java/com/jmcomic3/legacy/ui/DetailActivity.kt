@@ -386,37 +386,14 @@ class DetailActivity : AppCompatActivity() {
     }
 
     private fun doFavorite() {
-        if (!Session.isLoggedIn) {
-            toast(R.string.toast_need_login)
-            startActivity(Intent(this, LoginActivity::class.java))
-            return
+        val d = detail
+        val tags = ArrayList<String>()
+        if (d != null) {
+            tags.addAll(d.tags)
+            tags.addAll(d.author)
         }
-        if (actionRunning) return
-        actionRunning = true
-        Async.run({ ApiClient.addFavorite(albumId) }) { result ->
-            actionRunning = false
-            result.onSuccess { toggle ->
-                if (toggle.status == "ok") {
-                    val nowFavorite = toggle.type == "add" || toggle.type == "edit" || toggle.type == "move"
-                    updateFavoriteUi(nowFavorite)
-                    toast(
-                        toggle.msg.ifEmpty {
-                            getString(
-                                if (nowFavorite) R.string.detail_favorite_added
-                                else R.string.detail_favorite_removed
-                            )
-                        }
-                    )
-                } else {
-                    toast(toggle.msg.ifEmpty { getString(R.string.toast_network_fail) })
-                }
-            }.onFailure { error ->
-                if (error is ApiException && error.authError) {
-                    Session.clearAuth()
-                    updateCommentLoginState()
-                }
-                toast(error.userMessage(this))
-            }
+        FavoriteFlow.toggle(this, albumId, tags) { nowFavorite ->
+            updateFavoriteUi(nowFavorite)
         }
     }
 

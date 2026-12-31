@@ -103,7 +103,7 @@ class ReaderActivity : AppCompatActivity() {
             SourcePicker.show(this, onChanged = { loadChapter(chapterId, currentPage + 1) })
         }
         binding.btnDirection.setOnClickListener { toggleMode() }
-        binding.btnChapters.setOnClickListener { showChapterDialog() }
+        binding.btnChapters.setOnClickListener { showChapterSheet() }
         binding.btnComments.setOnClickListener { openComments() }
         binding.btnFavorite.setOnClickListener { doFavorite() }
         binding.btnLike.setOnClickListener { doLike() }
@@ -296,27 +296,18 @@ class ReaderActivity : AppCompatActivity() {
         binding.tvLike.setTextColor(if (isLiked) accent else white)
     }
 
-    private fun showChapterDialog() {
-        if (series.isEmpty()) {
-            toast(R.string.detail_no_series)
-            return
+    private fun showChapterSheet() {
+        val title = chapter?.name?.takeIf { it.isNotEmpty() }
+            ?: binding.tvTitle.text.toString()
+        ReaderSheets.showChapters(
+            activity = this,
+            title = title,
+            albumId = effectiveAlbumId(),
+            series = series,
+            currentChapterId = chapterId
+        ) { item ->
+            switchChapter(item)
         }
-        val names = series.map {
-            if (it.name.isNotEmpty()) {
-                getString(R.string.detail_episode_with_name, it.sort, it.name)
-            } else {
-                getString(R.string.detail_episode, it.sort)
-            }
-        }.toTypedArray()
-        val checked = series.indexOfFirst { it.id == chapterId }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.reader_chapters)
-            .setSingleChoiceItems(names, checked) { dialog, which ->
-                dialog.dismiss()
-                switchChapter(series[which])
-            }
-            .setNegativeButton(R.string.common_close, null)
-            .show()
     }
 
     private fun switchChapter(item: SeriesItem) {
@@ -331,41 +322,17 @@ class ReaderActivity : AppCompatActivity() {
             toast(R.string.detail_no_series)
             return
         }
-        startActivity(
-            Intent(this, DetailActivity::class.java)
-                .putExtra(DetailActivity.EXTRA_ID, aid)
-                .putExtra(DetailActivity.EXTRA_TAB, 2)
-        )
+        val title = chapter?.name?.takeIf { it.isNotEmpty() }
+            ?: binding.tvTitle.text.toString()
+        ReaderSheets.showComments(this, aid, title)
     }
 
     private fun doFavorite() {
         val aid = effectiveAlbumId()
         if (aid.isEmpty()) return
-        if (!Session.isLoggedIn) {
-            toast(R.string.toast_need_login)
-            startActivity(Intent(this, LoginActivity::class.java))
-            return
-        }
-        if (actionRunning) return
-        actionRunning = true
-        Async.run({ ApiClient.addFavorite(aid) }) { result ->
-            actionRunning = false
-            result.onSuccess { toggle ->
-                if (toggle.status == "ok") {
-                    val added = toggle.type == "add" || toggle.type == "edit" || toggle.type == "move"
-                    isFavorite = added
-                    updateSocialUi()
-                    toast(
-                        toggle.msg.ifEmpty {
-                            getString(if (added) R.string.detail_favorite_added else R.string.detail_favorite_removed)
-                        }
-                    )
-                } else {
-                    toast(toggle.msg.ifEmpty { getString(R.string.toast_network_fail) })
-                }
-            }.onFailure { error ->
-                toast(error.userMessage(this))
-            }
+        FavoriteFlow.toggle(this, aid, album?.tags.orEmpty()) { added ->
+            isFavorite = added
+            updateSocialUi()
         }
     }
 

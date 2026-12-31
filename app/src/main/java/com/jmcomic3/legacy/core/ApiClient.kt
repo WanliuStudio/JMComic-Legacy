@@ -282,17 +282,22 @@ object ApiClient {
     // Search / categories
     // ---------------------------------------------------------------------
 
-    fun search(query: String, page: Int, order: String, mainTag: Int = 0): SearchResult {
-        val res = request(
-            "search",
-            query = mapOf(
-                "main_tag" to mainTag.toString(),
-                "search_query" to query,
-                "page" to page.toString(),
-                "o" to order,
-                "t" to "a"
-            )
-        )
+    fun search(
+        query: String,
+        page: Int,
+        order: String,
+        searchType: String = "site",
+        year: String = "",
+        month: String = ""
+    ): SearchResult {
+        val params = HashMap<String, String>()
+        params["search_query"] = query
+        params["page"] = page.toString()
+        params["o"] = order
+        params["search_type"] = searchType
+        if (year.isNotEmpty()) params["y"] = year
+        if (month.isNotEmpty()) params["m"] = month
+        val res = request("search", query = params)
         val obj = res.data as? JSONObject ?: return SearchResult(query, 0, emptyList(), null)
         val redirect = obj.str("redirect_aid").takeIf { it.isNotEmpty() }
         return SearchResult(
@@ -388,6 +393,26 @@ object ApiClient {
             type = obj.str("type"),
             msg = obj.str("msg")
         )
+    }
+
+    fun editFavoriteFolder(type: String, folderId: String, folderName: String, aid: String): ActionResult {
+        val form = HashMap<String, String>()
+        form["type"] = type
+        form["folder_id"] = folderId
+        form["folder_name"] = folderName
+        form["aid"] = aid
+        val res = request("favorite_folder", form = form, isPost = true)
+        val obj = res.data as? JSONObject ?: return ActionResult(res.errorMsg ?: "", "ok")
+        return ActionResult(obj.str("msg"), obj.str("status"))
+    }
+
+    fun tagsFavoriteUpdate(type: String, tags: String): ActionResult {
+        val form = HashMap<String, String>()
+        form["type"] = type
+        form["tags"] = tags
+        val res = request("tags_favorite_update", form = form, isPost = true)
+        val obj = res.data as? JSONObject ?: return ActionResult(res.errorMsg ?: "", "ok")
+        return ActionResult(obj.str("msg"), obj.str("status"))
     }
 
     fun favorites(page: Int, folderId: String, order: String): FavoritePage {

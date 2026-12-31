@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -46,6 +47,8 @@ class SearchActivity : AppCompatActivity() {
     private var hotTags: List<String> = emptyList()
     private var activeQuery: String = ""
     private var sortOrder: String = ""
+    private var filterYear: String = ""
+    private var filterMonth: String = ""
     private var page = 1
     private var total = 0
     private var hasMore = false
@@ -56,11 +59,14 @@ class SearchActivity : AppCompatActivity() {
     private var modeIndex = 0
 
     private val sortOptions = listOf(
-        "" to R.string.cat_sort_latest,
-        "mv" to R.string.cat_sort_views,
-        "mp" to R.string.cat_sort_images,
-        "tf" to R.string.cat_sort_hearts
+        "" to R.string.search_sort_latest,
+        "mv" to R.string.search_sort_views,
+        "mp" to R.string.search_sort_images,
+        "tf" to R.string.search_sort_hearts,
+        "old" to R.string.search_sort_oldest
     )
+
+    private val modeKeys = listOf("site", "work", "author", "tag", "character")
 
     private val typeLabels = intArrayOf(
         R.string.search_type_adult
@@ -119,7 +125,7 @@ class SearchActivity : AppCompatActivity() {
 
         rebuildTypeRow()
         rebuildModeRow()
-        buildSortRow()
+        bindFilterButtons()
         buildHistory()
         loadMeta()
 
@@ -247,6 +253,10 @@ class SearchActivity : AppCompatActivity() {
 
     private fun showDiscover() {
         activeQuery = ""
+        sortOrder = ""
+        filterYear = ""
+        filterMonth = ""
+        updateFilterLabels()
         results.clear()
         resultAdapter.submit(results)
         binding.discoverPanel.visible()
@@ -273,25 +283,163 @@ class SearchActivity : AppCompatActivity() {
         }
     }
 
-    private fun buildSortRow() {
-        binding.sortRow.removeAllViews()
-        for ((key, labelRes) in sortOptions) {
-            val chip = makeChip(getString(labelRes), key == sortOrder) {
-                if (sortOrder != key) {
-                    sortOrder = key
-                    buildSortRow()
-                    if (activeQuery.isNotEmpty()) {
-                        doSearch(activeQuery, false)
+    private fun bindFilterButtons() {
+        updateFilterLabels()
+        binding.btnYearFilter.setOnClickListener { showYearPicker() }
+        binding.btnMonthFilter.setOnClickListener { showMonthPicker() }
+        binding.btnSort.setOnClickListener { showSortDialog() }
+    }
+
+    private fun updateFilterLabels() {
+        binding.tvYear.text = if (filterYear.isEmpty()) {
+            getString(R.string.search_filter_all_years)
+        } else {
+            "${filterYear}年"
+        }
+        binding.tvMonth.text = if (filterMonth.isEmpty()) {
+            getString(R.string.search_filter_all_months)
+        } else {
+            getString(R.string.search_month_value, filterMonth.toIntOrNull() ?: 1)
+        }
+        val labelRes = sortOptions.firstOrNull { it.first == sortOrder }?.second
+            ?: R.string.search_sort_latest
+        binding.tvSort.setText(labelRes)
+    }
+
+    private fun showYearPicker() {
+        val current = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        val years = ArrayList<String>()
+        for (y in current downTo 2017) years.add(y.toString())
+        val labels = ArrayList<String>()
+        labels.add(getString(R.string.search_filter_all_years))
+        labels.addAll(years.map { "${it}年" })
+        val checked = if (filterYear.isEmpty()) 0 else years.indexOf(filterYear) + 1
+        AlertDialog.Builder(this)
+            .setTitle(R.string.search_filter_all_years)
+            .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
+                dialog.dismiss()
+                filterYear = if (which == 0) "" else years[which - 1]
+                updateFilterLabels()
+                if (activeQuery.isNotEmpty()) doSearch(activeQuery, false)
+            }
+            .setNegativeButton(R.string.common_cancel, null)
+            .show()
+    }
+
+    private fun showMonthPicker() {
+        val labels = ArrayList<String>()
+        labels.add(getString(R.string.search_filter_all_months))
+        for (m in 1..12) labels.add(getString(R.string.search_month_value, m))
+        val checked = if (filterMonth.isEmpty()) 0 else (filterMonth.toIntOrNull() ?: 1)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.search_filter_all_months)
+            .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
+                dialog.dismiss()
+                filterMonth = if (which == 0) "" else which.toString()
+                updateFilterLabels()
+                if (activeQuery.isNotEmpty()) doSearch(activeQuery, false)
+            }
+            .setNegativeButton(R.string.common_cancel, null)
+            .show()
+    }
+
+    private fun showSortDialog() {
+        val decor = window.decorView as ViewGroup
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(0x99000000.toInt())
+            isClickable = true
+            isFocusable = true
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_search_sort_dialog)
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            ).apply {
+                leftMargin = dp(24)
+                rightMargin = dp(24)
+            }
+        }
+        root.addView(card)
+        decor.addView(root, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        fun dismiss() {
+            if (root.parent === decor) decor.removeView(root)
+        }
+        root.setOnClickListener { dismiss() }
+        card.setOnClickListener { }
+
+        val header = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))
+        }
+        header.addView(TextView(this).apply {
+            text = getString(R.string.search_sort_title)
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        })
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_close)
+            setColorFilter(Color.WHITE)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            layoutParams = FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER_VERTICAL or Gravity.END).apply {
+                rightMargin = dp(8)
+            }
+            setOnClickListener { dismiss() }
+        })
+        card.addView(header)
+        card.addView(View(this).apply {
+            setBackgroundColor(0xFF3A3A3A.toInt())
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                leftMargin = dp(16)
+                rightMargin = dp(16)
+            }
+        })
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(20), dp(18), dp(26))
+        }
+        var row: LinearLayout? = null
+        for ((index, option) in sortOptions.withIndex()) {
+            if (index % 4 == 0) {
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = dp(12)
+                    }
+                }
+                content.addView(row)
+            }
+            val selected = option.first == sortOrder
+            val cell = TextView(this).apply {
+                text = getString(option.second)
+                textSize = 14f
+                gravity = Gravity.CENTER
+                maxLines = 2
+                setTextColor(Color.WHITE)
+                setBackgroundResource(if (selected) R.drawable.bg_filter_pill_selected else R.drawable.bg_filter_pill)
+                layoutParams = LinearLayout.LayoutParams(0, dp(64), 1f).apply {
+                    leftMargin = dp(5)
+                    rightMargin = dp(5)
+                }
+                setOnClickListener {
+                    dismiss()
+                    if (sortOrder != option.first) {
+                        sortOrder = option.first
+                        updateFilterLabels()
+                        if (activeQuery.isNotEmpty()) doSearch(activeQuery, false)
                     }
                 }
             }
-            val params = ViewGroup.MarginLayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            params.rightMargin = dp(8)
-            binding.sortRow.addView(chip, params)
+            row?.addView(cell)
         }
+        card.addView(content)
     }
 
     private fun buildHistory() {
@@ -383,8 +531,10 @@ class SearchActivity : AppCompatActivity() {
             binding.stateView.showLoading(getString(R.string.common_loading))
         }
         val order = sortOrder
-        val tag = modeIndex
-        Async.run({ ApiClient.search(trimmed, 1, order, tag) }) { result ->
+        val searchType = modeKeys.getOrElse(modeIndex) { "site" }
+        val y = filterYear
+        val m = filterMonth
+        Async.run({ ApiClient.search(trimmed, 1, order, searchType, y, m) }) { result ->
             searching = false
             binding.resultRefresh.isRefreshing = false
             result.onSuccess { searchResult ->
@@ -426,8 +576,10 @@ class SearchActivity : AppCompatActivity() {
         val nextPage = page + 1
         val order = sortOrder
         val query = activeQuery
-        val tag = modeIndex
-        Async.run({ ApiClient.search(query, nextPage, order, tag) }) { result ->
+        val searchType = modeKeys.getOrElse(modeIndex) { "site" }
+        val y = filterYear
+        val m = filterMonth
+        Async.run({ ApiClient.search(query, nextPage, order, searchType, y, m) }) { result ->
             loadingMore = false
             result.onSuccess { searchResult ->
                 if (searchResult.content.isEmpty()) {

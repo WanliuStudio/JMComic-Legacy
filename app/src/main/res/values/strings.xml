@@ -29,6 +29,37 @@
     <string name="common_male">男</string>
     <string name="common_female">女</string>
 
+    <!-- 搜索结果筛选 / 排序 -->
+    <string name="search_filter_all_years">全部年份</string>
+    <string name="search_filter_all_months">全部月份</string>
+    <string name="search_sort_title">排序</string>
+    <string name="search_sort_latest">最新</string>
+    <string name="search_sort_views">最多点击</string>
+    <string name="search_sort_images">最多图片</string>
+    <string name="search_sort_hearts">最多爱心</string>
+    <string name="search_sort_oldest">最旧的</string>
+    <string name="search_date_filter_notice">＊仅筛选目前已加载的搜索结果</string>
+    <string name="search_month_value">%1$d月</string>
+
+    <!-- 收藏文件夹弹窗 -->
+    <string name="favorite_dialog_title">请选择收藏文件夹</string>
+    <string name="favorite_select_folder">选择文件夹</string>
+    <string name="favorite_all_tags">收藏全部标签</string>
+    <string name="favorite_confirm">确认</string>
+    <string name="favorite_added_default">已添加到收藏</string>
+    <string name="favorite_no_folder">暂无收藏文件夹</string>
+
+    <!-- 阅读器评论 / 章节弹层 -->
+    <string name="reader_comments_rules_prefix">请遵守</string>
+    <string name="reader_comments_rules_link">《社群规范》</string>
+    <string name="reader_comments_rules_suffix">，剧透请屏蔽，多次违规将永远删除账号。</string>
+    <string name="reader_chapters_empty">目前没有其他章节哦</string>
+    <string name="reader_new_topic">开启新话题</string>
+    <string name="reader_comment_publish">发表</string>
+    <string name="reader_comment_hint">开启新话题，说点什么吧！</string>
+    <string name="reader_comments_empty">暂无评论</string>
+    <string name="reader_sheet_close">关闭</string>
+
     <!-- 项目公告 -->
     <string name="announcement_open_link">查看链接</string>
     <string name="announcement_ack">我知道了</string>
@@ -120,7 +151,7 @@
     <string name="search_hot_topics">热门成人主题</string>
     <string name="search_record">搜索记录</string>
     <string name="search_record_clear">清空搜索记录</string>
-    <string name="search_result_header">搜索“%1$s” 共 %2$d 条结果</string>
+    <string name="search_result_header">搜索 \'%1$s\' 共 %2$d 结果</string>
     <string name="search_help_title">搜索的最佳姿态?</string>
     <string name="search_help_body">站内搜索：在作品名、作者、标签等全部信息中查找。\n作品：按作品名称查找。\n作者：按作者名称查找。\n标签：按标签名称查找。\n登场人物：按角色名称查找。\n\n在搜索框输入关键字后按回车即可搜索；点击热门主题或搜索记录可快速搜索。</string>
     <string name="search_history">搜索记录</string>

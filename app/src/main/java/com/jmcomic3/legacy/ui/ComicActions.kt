@@ -39,6 +39,10 @@ object ComicActions {
     }
 
     fun favorite(context: Context, comic: Comic, onResult: (Boolean) -> Unit) {
+        if (context is android.app.Activity) {
+            FavoriteFlow.toggle(context, comic.id, emptyList()) { onResult(it) }
+            return
+        }
         if (!Session.isLoggedIn) {
             context.toast(R.string.toast_need_login)
             context.startActivity(Intent(context, LoginActivity::class.java))
@@ -134,7 +138,7 @@ object ComicActions {
         context: Context
     ) {
         like.setColorFilter(
-            ContextCompat.getColor(context, if (liked) R.color.heart_red else R.color.white)
+            ContextCompat.getColor(context, if (liked) R.color.heart_red else R.color.brand_orange)
         )
         favorite.setColorFilter(
             ContextCompat.getColor(context, if (favorited) R.color.brand_orange else R.color.white)
