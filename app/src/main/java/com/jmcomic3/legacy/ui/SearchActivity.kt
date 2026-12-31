@@ -102,8 +102,11 @@ class SearchActivity : AppCompatActivity() {
 
         binding.resultRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand_orange))
         binding.resultRefresh.setOnRefreshListener { doSearch(activeQuery, false) }
-        binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+        binding.searchInput.setOnEditorActionListener { _, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                actionId == EditorInfo.IME_NULL ||
+                event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER
+            ) {
                 submitInput()
                 true
             } else {
@@ -438,6 +441,18 @@ class SearchActivity : AppCompatActivity() {
                 }
             }
             row?.addView(cell)
+        }
+        // Fill unused columns so the last row keeps the 4-column grid width.
+        val lastRowCount = sortOptions.size % 4
+        if (lastRowCount in 1..3) {
+            for (i in lastRowCount until 4) {
+                row?.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(64), 1f).apply {
+                        leftMargin = dp(5)
+                        rightMargin = dp(5)
+                    }
+                })
+            }
         }
         card.addView(content)
     }

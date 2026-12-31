@@ -54,9 +54,9 @@ object ReaderSheets {
             isClickable = true
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (screenHeight * 0.9f).toInt(),
+                (screenHeight * 0.9f).toInt() - activity.dp(48),
                 Gravity.BOTTOM
-            )
+            ).apply { bottomMargin = activity.dp(48) }
         }
         val topBar = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
