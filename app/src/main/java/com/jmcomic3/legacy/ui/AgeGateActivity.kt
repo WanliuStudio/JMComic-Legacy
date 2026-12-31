@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.jmcomic3.legacy.BuildConfig
 import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.compat.ImageLoader
 import com.jmcomic3.legacy.core.ApiClient
@@ -37,9 +38,7 @@ class AgeGateActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAgeGateBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        val version = Session.setting?.version?.takeIf { it.isNotEmpty() }
-            ?: ApiClient.appVersion
-        binding.tvVersion.text = getString(R.string.age_version, version)
+        binding.tvVersion.text = getString(R.string.age_own_version, BuildConfig.VERSION_NAME)
         binding.btnConfirm.setOnClickListener { enterMain() }
         loadData()
     }

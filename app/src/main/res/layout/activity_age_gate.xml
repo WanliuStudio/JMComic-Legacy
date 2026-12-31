@@ -52,28 +52,15 @@
             android:layout_marginRight="14dp"
             android:orientation="vertical" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvVersion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:orientation="horizontal"
+            android:gravity="end"
             android:paddingLeft="22dp"
-            android:paddingRight="22dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/age_copyright"
-                android:textColor="@color/white"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tvVersion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/white"
-                android:textSize="12sp" />
-        </LinearLayout>
+            android:paddingRight="22dp"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>
