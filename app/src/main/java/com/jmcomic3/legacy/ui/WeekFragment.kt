@@ -120,7 +120,11 @@ class WeekFragment : Fragment() {
                 val spinnerAdapter = ArrayAdapter(
                     requireContext(),
                     android.R.layout.simple_spinner_item,
-                    issues.map { it.time.ifEmpty { "第 ${it.id} 期" } }
+                    issues.map {
+                        it.time.ifEmpty {
+                            getString(R.string.week_issue_value, it.id.toIntOrNull() ?: 0)
+                        }
+                    }
                 )
                 spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                 b.issueSpinner.adapter = spinnerAdapter

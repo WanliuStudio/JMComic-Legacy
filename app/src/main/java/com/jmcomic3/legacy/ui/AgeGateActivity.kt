@@ -28,7 +28,7 @@ import com.jmcomic3.legacy.model.AgeGateData
  * user taps the confirmation button; the back key is intentionally ignored.
  * No advertisements are displayed.</p>
  */
-class AgeGateActivity : AppCompatActivity() {
+class AgeGateActivity : BaseActivity() {
 
     private lateinit var binding: ActivityAgeGateBinding
     private val handler = Handler(Looper.getMainLooper())

@@ -1,5 +1,7 @@
 package com.jmcomic3.legacy.core
 
+import com.jmcomic3.legacy.App
+import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.compat.CryptoBox
 import com.jmcomic3.legacy.compat.HttpTransport
 import com.jmcomic3.legacy.model.ServerEntry
@@ -24,14 +26,14 @@ object HostResolver {
         "https://rup4a04-c03.tos-cn-beijing.bytepluses.com.cn/newsvr-2025.txt"
     )
 
-    private val BUILTIN_HOSTS = listOf(
-        ServerEntry("www.cdnbtd.net", "線路1"),
-        ServerEntry("www.cdnutc.cc", "線路2"),
-        ServerEntry("www.cdngwc.net", "線路3"),
-        ServerEntry("www.cdngwc.club", "線路4"),
-        ServerEntry("www.cdnbtd.me", "線路5"),
-        ServerEntry("www.cdnutc.club", "線路6"),
-        ServerEntry("www.cdnutc.me", "線路7")
+    private val BUILTIN_HOSTNAMES = listOf(
+        "www.cdnbtd.net",
+        "www.cdnutc.cc",
+        "www.cdngwc.net",
+        "www.cdngwc.club",
+        "www.cdnbtd.me",
+        "www.cdnutc.club",
+        "www.cdnutc.me"
     )
 
     /** Short timeouts so dead lines fail fast while the user is choosing one. */
@@ -43,7 +45,10 @@ object HostResolver {
         val servers: List<ServerEntry>
     )
 
-    fun builtinHosts(): List<ServerEntry> = BUILTIN_HOSTS
+    fun builtinHosts(): List<ServerEntry> =
+        BUILTIN_HOSTNAMES.mapIndexed { index, host ->
+            ServerEntry(host, App.instance.getString(R.string.splash_line_name, index + 1))
+        }
 
     /**
      * Builds the ordered, de-duplicated candidate list: manual host (optional),
@@ -57,7 +62,7 @@ object HostResolver {
             val host = Session.normalizeHost(entry.host)
             if (!entry.label.isNullOrEmpty()) labelByHost[host] = entry.label
         }
-        for (builtin in BUILTIN_HOSTS) {
+        for (builtin in builtinHosts()) {
             val host = Session.normalizeHost(builtin.host)
             if (!labelByHost.containsKey(host) && !builtin.label.isNullOrEmpty()) {
                 labelByHost[host] = builtin.label
@@ -66,14 +71,14 @@ object HostResolver {
         val raw = ArrayList<ServerEntry>()
         if (!manualHost.isNullOrEmpty()) {
             val host = Session.normalizeHost(manualHost)
-            raw.add(ServerEntry(host, "手動線路"))
+            raw.add(ServerEntry(host, App.instance.getString(R.string.settings_line_manual)))
         }
         if (Session.host.isNotEmpty()) {
             val host = Session.normalizeHost(Session.host)
-            raw.add(ServerEntry(host, labelByHost[host] ?: "當前線路"))
+            raw.add(ServerEntry(host, labelByHost[host] ?: App.instance.getString(R.string.splash_line_current)))
         }
         raw.addAll(discovered)
-        raw.addAll(BUILTIN_HOSTS)
+        raw.addAll(builtinHosts())
         val dedup = LinkedHashMap<String, ServerEntry>()
         for (entry in raw) {
             val host = Session.normalizeHost(entry.host)
@@ -179,6 +184,6 @@ object HostResolver {
                 return BootstrapResult(base, setting, servers)
             }
         }
-        throw ApiException(-1, "無法連接任何可用線路")
+        throw ApiException(-1, App.instance.getString(R.string.api_no_available_host))
     }
 }

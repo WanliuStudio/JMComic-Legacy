@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.jmcomic3.legacy.App
 import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.compat.ImageLoader
 import com.jmcomic3.legacy.core.Session
@@ -73,7 +74,7 @@ class HomeAdapter(
         rows.clear()
         for (group in sections) rows.add(Row.Section(group))
         if (latest.isNotEmpty()) {
-            rows.add(Row.Header("最新更新"))
+            rows.add(Row.Header(App.instance.getString(R.string.home_latest)))
             for (comic in latest) rows.add(Row.ComicRow(comic))
             rows.add(Row.Footer(loadingMore, hasMore))
         }

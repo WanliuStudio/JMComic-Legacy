@@ -15,7 +15,7 @@ import com.jmcomic3.legacy.databinding.ActivityHistoryBinding
 import com.jmcomic3.legacy.model.Comic
 import com.jmcomic3.legacy.ui.adapter.ComicGridAdapter
 
-class HistoryActivity : AppCompatActivity() {
+class HistoryActivity : BaseActivity() {
 
     private lateinit var binding: ActivityHistoryBinding
     private lateinit var adapter: ComicGridAdapter

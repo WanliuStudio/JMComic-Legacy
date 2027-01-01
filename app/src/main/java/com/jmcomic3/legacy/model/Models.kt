@@ -1,5 +1,7 @@
 package com.jmcomic3.legacy.model
 
+import com.jmcomic3.legacy.App
+import com.jmcomic3.legacy.R
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -24,11 +26,22 @@ data class SettingData(
                     val item = arr.optJSONObject(i) ?: continue
                     val title = item.str("title")
                     val key = item.str("key")
-                    if (key.isNotEmpty()) shunts.add(Shunt(title.ifEmpty { "图源$key" }, key))
+                    if (key.isNotEmpty()) {
+                        shunts.add(
+                            Shunt(
+                                title.ifEmpty {
+                                    App.instance.getString(R.string.settings_shunt_default, key.toIntOrNull() ?: 0)
+                                },
+                                key
+                            )
+                        )
+                    }
                 }
             }
             if (shunts.isEmpty()) {
-                for (i in 1..4) shunts.add(Shunt("图源$i", i.toString()))
+                for (i in 1..4) {
+                    shunts.add(Shunt(App.instance.getString(R.string.settings_shunt_default, i), i.toString()))
+                }
             }
             return SettingData(
                 imgHost = obj.str("img_host").trimEnd('/'),

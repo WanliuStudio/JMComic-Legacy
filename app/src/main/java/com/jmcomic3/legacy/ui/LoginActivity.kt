@@ -11,7 +11,7 @@ import com.jmcomic3.legacy.core.Session
 import com.jmcomic3.legacy.databinding.ActivityLoginBinding
 import com.jmcomic3.legacy.ui.widget.setVisible
 
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : BaseActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private var registerMode = false

@@ -12,6 +12,7 @@ import com.jmcomic3.legacy.compat.ImageLoader
 import com.jmcomic3.legacy.core.ApiClient
 import com.jmcomic3.legacy.core.Async
 import com.jmcomic3.legacy.core.HostResolver
+import com.jmcomic3.legacy.core.LocaleHelper
 import com.jmcomic3.legacy.core.Prefs
 import com.jmcomic3.legacy.core.Session
 import com.jmcomic3.legacy.databinding.ActivitySettingsBinding
@@ -19,7 +20,7 @@ import com.jmcomic3.legacy.model.ServerEntry
 import com.jmcomic3.legacy.model.Shunt
 import com.jmcomic3.legacy.ui.widget.makeChip
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
 
@@ -34,6 +35,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.swVolume.setOnCheckedChangeListener { _, checked -> Prefs.volumeKeyPage = checked }
         binding.rowClearCache.setOnClickListener { clearCache() }
         binding.rowReload.setOnClickListener { reloadSetting() }
+        binding.rowLanguage.setOnClickListener { LanguagePicker.show(this) }
         binding.rowAbout.setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
         }
@@ -60,14 +62,18 @@ class SettingsActivity : AppCompatActivity() {
             if (Prefs.readerHorizontal) R.string.settings_reader_mode_horizontal
             else R.string.settings_reader_mode_vertical
         )
+        binding.tvLanguage.setText(
+            if (LocaleHelper.isTraditional(this)) R.string.language_name_traditional
+            else R.string.language_name_simplified
+        )
         refreshCacheSize()
     }
 
     private fun buildShuntRow() {
         binding.shuntFlow.removeAllViews()
-        val shunts = Session.setting?.shunts ?: listOf(
-            Shunt("图源1", "1"), Shunt("图源2", "2"), Shunt("图源3", "3"), Shunt("图源4", "4")
-        )
+        val shunts = Session.setting?.shunts ?: listOf("1", "2", "3", "4").map {
+            Shunt(getString(R.string.settings_shunt_default, it.toInt()), it)
+        }
         val selectedKey = Session.shuntKey
         for (shunt in shunts) {
             val chip = makeChip(shunt.title, shunt.key == selectedKey) {
@@ -127,7 +133,7 @@ class SettingsActivity : AppCompatActivity() {
                     return@onSuccess
                 }
                 val updated = ArrayList<ServerEntry>()
-                updated.add(ServerEntry(base, "手動線路"))
+                updated.add(ServerEntry(base, getString(R.string.settings_line_manual)))
                 for (entry in Session.servers) {
                     if (Session.normalizeHost(entry.host) != base) updated.add(entry)
                 }

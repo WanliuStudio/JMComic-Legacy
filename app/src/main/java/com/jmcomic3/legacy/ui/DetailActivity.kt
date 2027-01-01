@@ -28,7 +28,7 @@ import com.jmcomic3.legacy.ui.adapter.CarouselItem
 import com.jmcomic3.legacy.ui.widget.makeChip
 import com.jmcomic3.legacy.ui.widget.setVisible
 
-class DetailActivity : AppCompatActivity() {
+class DetailActivity : BaseActivity() {
 
     private lateinit var binding: ActivityDetailBinding
     private lateinit var relatedAdapter: CarouselAdapter
@@ -46,6 +46,8 @@ class DetailActivity : AppCompatActivity() {
     private var commentHasMore = true
     private var commentsLoaded = false
     private var loadingComments = false
+    private var replyCid = ""
+    private var replyPrefix = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +76,9 @@ class DetailActivity : AppCompatActivity() {
         binding.downloadBox.setOnClickListener {
             startActivity(Intent(this, DownloadActivity::class.java).putExtra(DownloadActivity.EXTRA_ID, albumId))
         }
-        binding.btnSendComment.setOnClickListener { sendComment() }
+        binding.btnSendComment.setOnClickListener { openPostComment() }
+        binding.commentInputBox.setOnClickListener { openPostComment() }
+        binding.commentInput.setOnClickListener { openPostComment() }
         binding.commentLoginHint.setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
         }
@@ -378,7 +382,7 @@ class DetailActivity : AppCompatActivity() {
                 Prefs.addLikedId(albumId)
                 updateLikeUi(true)
                 binding.tvLike.text = formatCount(d.likes + 1)
-                toast(like.msg.ifEmpty { getString(R.string.detail_liked) })
+                Notify.success(this, like.msg.ifEmpty { getString(R.string.detail_liked) })
             }.onFailure { error ->
                 toast(error.userMessage(this))
             }
@@ -401,6 +405,10 @@ class DetailActivity : AppCompatActivity() {
         val loggedIn = Session.isLoggedIn
         binding.commentInputBox.setVisible(loggedIn)
         binding.commentLoginHint.setVisible(!loggedIn)
+        // 输入框仅作入口，点击后进入「开启新话题」页发表。
+        binding.commentInput.isFocusable = false
+        binding.commentInput.isFocusableInTouchMode = false
+        binding.commentInput.isCursorVisible = false
     }
 
     private fun loadComments(reset: Boolean) {
@@ -456,29 +464,36 @@ class DetailActivity : AppCompatActivity() {
     private fun bindComment(itemBinding: ItemCommentBinding, item: CommentItem) {
         CommentViews.bind(itemBinding, item) { replyItem ->
             val name = replyItem.nickname.ifEmpty { replyItem.username }
-            binding.commentInput.setText("@$name ")
-            binding.commentInput.setSelection(binding.commentInput.text?.length ?: 0)
+            replyCid = replyItem.cid
+            replyPrefix = "@$name "
+            openPostComment()
         }
     }
 
-    private fun sendComment() {
+    private fun openPostComment() {
         if (!Session.isLoggedIn) {
             toast(R.string.toast_need_login)
             startActivity(Intent(this, LoginActivity::class.java))
             return
         }
-        val text = binding.commentInput.text?.toString()?.trim().orEmpty()
-        if (text.isEmpty()) return
-        Async.run({ ApiClient.sendComment(albumId, text) }) { result ->
-            result.onSuccess { action ->
-                toast(action.msg)
-                if (action.status == "ok") {
-                    binding.commentInput.setText("")
-                    loadComments(true)
-                }
-            }.onFailure { error ->
-                toast(error.userMessage(this))
-            }
+        startActivityForResult(
+            PostCommentActivity.intent(
+                this,
+                albumId,
+                replyCid.ifEmpty { null },
+                replyPrefix.ifEmpty { null }
+            ),
+            REQUEST_POST_COMMENT
+        )
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_POST_COMMENT && resultCode == RESULT_OK) {
+            replyCid = ""
+            replyPrefix = ""
+            loadComments(true)
         }
     }
 
@@ -486,5 +501,6 @@ class DetailActivity : AppCompatActivity() {
         const val EXTRA_ID = "album_id"
         const val EXTRA_TAB = "tab"
         private const val COMMENT_PAGE_SIZE = 20
+        private const val REQUEST_POST_COMMENT = 1001
     }
 }

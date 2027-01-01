@@ -471,7 +471,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/bg_edit_text"
-                        android:hint="@string/detail_comment_hint"
+                        android:hint="@string/post_comment_hint"
                         android:maxLines="3"
                         android:minHeight="40dp"
                         android:padding="8dp"

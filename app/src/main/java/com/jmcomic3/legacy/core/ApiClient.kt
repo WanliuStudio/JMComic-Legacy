@@ -1,5 +1,8 @@
 package com.jmcomic3.legacy.core
 
+import androidx.annotation.StringRes
+import com.jmcomic3.legacy.App
+import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.compat.CryptoBox
 import com.jmcomic3.legacy.compat.HttpTransport
 import com.jmcomic3.legacy.model.ActionResult
@@ -53,6 +56,9 @@ object ApiClient {
 
     private val transport = HttpTransport()
 
+    private fun text(@StringRes resId: Int, vararg args: Any): String =
+        App.instance.getString(resId, *args)
+
     @Volatile
     var appVersion: String = "2.1.15"
 
@@ -83,7 +89,7 @@ object ApiClient {
     ): ApiResult {
         val hosts = Session.candidates()
         if (hosts.isEmpty()) {
-            throw ApiException(-1, "尚未選擇線路")
+            throw ApiException(-1, text(R.string.api_no_host))
         }
         var lastError: Exception? = null
         for (base in hosts) {
@@ -97,7 +103,7 @@ object ApiClient {
                     transport.getWithQuery(url, query ?: emptyMap(), headers)
                 }
                 if (result.status == 401) {
-                    throw ApiException(401, "請先登入會員", true)
+                    throw ApiException(401, text(R.string.api_need_login), true)
                 }
                 if (result.status >= 400) {
                     throw IOException("HTTP ${result.status}")
@@ -108,10 +114,10 @@ object ApiClient {
                     if (it.isEmpty() || it == "null") null else it
                 }
                 if (code == 401) {
-                    throw ApiException(401, errorMsg ?: "請先登入會員", true)
+                    throw ApiException(401, errorMsg ?: text(R.string.api_need_login), true)
                 }
                 if (code != 200) {
-                    throw ApiException(code, errorMsg ?: "請求失敗 ($code)")
+                    throw ApiException(code, errorMsg ?: text(R.string.api_request_failed, code))
                 }
                 val data = decryptPayload(json.opt("data"), path, timestamp)
                 if (base != Session.host) {
@@ -124,7 +130,7 @@ object ApiClient {
                 lastError = e
             }
         }
-        throw ApiException(-1, "無法連接伺服器，請檢查網路或更換線路")
+        throw ApiException(-1, text(R.string.api_connect_failed))
     }
 
     private fun decryptPayload(raw: Any?, path: String, timestamp: Long): Any? {
@@ -163,7 +169,7 @@ object ApiClient {
             query = mapOf("app_img_shunt" to shuntKey, "t" to now, "express" to express),
             isPost = false
         )
-        val obj = res.data as? JSONObject ?: throw ApiException(-1, "設定資料格式錯誤")
+        val obj = res.data as? JSONObject ?: throw ApiException(-1, text(R.string.api_setting_format))
         val data = SettingData.parse(obj, obj.toString())
         if (data.version.isNotEmpty()) appVersion = data.version
         return data
@@ -340,7 +346,7 @@ object ApiClient {
 
     fun album(id: String): AlbumDetail {
         val res = request("album", query = mapOf("id" to id))
-        val obj = res.data as? JSONObject ?: throw ApiException(-1, "漫畫資料格式錯誤")
+        val obj = res.data as? JSONObject ?: throw ApiException(-1, text(R.string.api_comic_format))
         return AlbumDetail.from(obj)
     }
 
@@ -351,7 +357,7 @@ object ApiClient {
             query["app_img_shunt"] = shuntKey
         }
         val res = request("comic_read", query = query)
-        val obj = res.data as? JSONObject ?: throw ApiException(-1, "章節資料格式錯誤")
+        val obj = res.data as? JSONObject ?: throw ApiException(-1, text(R.string.api_series_format))
         return ChapterData.from(obj)
     }
 
@@ -375,19 +381,19 @@ object ApiClient {
         form["aid"] = aid
         if (!commentId.isNullOrEmpty()) form["comment_id"] = commentId
         val res = request("comment", form = form, isPost = true)
-        val obj = res.data as? JSONObject ?: return ActionResult("發送成功", "ok")
-        return ActionResult(obj.str("msg").ifEmpty { "發送成功" }, obj.str("status").ifEmpty { "ok" })
+        val obj = res.data as? JSONObject ?: return ActionResult(text(R.string.api_send_ok), "ok")
+        return ActionResult(obj.str("msg").ifEmpty { text(R.string.api_send_ok) }, obj.str("status").ifEmpty { "ok" })
     }
 
     fun like(id: String): LikeResult {
         val res = request("like", form = mapOf("id" to id), isPost = true)
-        val obj = res.data as? JSONObject ?: return LikeResult(200, "點讚成功", "success")
+        val obj = res.data as? JSONObject ?: return LikeResult(200, text(R.string.api_like_ok), "success")
         return LikeResult(obj.int("code"), obj.str("msg"), obj.str("status"))
     }
 
     fun addFavorite(aid: String): FavoriteToggle {
         val res = request("favorite", form = mapOf("aid" to aid), isPost = true)
-        val obj = res.data as? JSONObject ?: return FavoriteToggle("fail", "", "收藏失敗")
+        val obj = res.data as? JSONObject ?: return FavoriteToggle("fail", "", text(R.string.api_favorite_fail))
         return FavoriteToggle(
             status = obj.str("status"),
             type = obj.str("type"),
@@ -443,13 +449,13 @@ object ApiClient {
 
     fun deleteWatch(id: String): ActionResult {
         val res = request("watch_list", form = mapOf("id" to id), isPost = true)
-        val obj = res.data as? JSONObject ?: return ActionResult("已刪除", "ok")
+        val obj = res.data as? JSONObject ?: return ActionResult(text(R.string.api_deleted), "ok")
         return ActionResult(obj.str("msg"), obj.str("status"))
     }
 
     fun downloadInfo(id: String): DownloadInfo {
         val res = request("album_download_2/$id")
-        val obj = res.data as? JSONObject ?: return DownloadInfo("0", "請先登入", "", "", "", "")
+        val obj = res.data as? JSONObject ?: return DownloadInfo("0", text(R.string.api_download_need_login), "", "", "", "")
         return DownloadInfo(
             status = obj.str("status"),
             msg = obj.str("msg"),
@@ -480,9 +486,9 @@ object ApiClient {
             form = mapOf("username" to username, "password" to password),
             isPost = true
         )
-        val obj = res.data as? JSONObject ?: throw ApiException(-1, "登入資料格式錯誤")
+        val obj = res.data as? JSONObject ?: throw ApiException(-1, text(R.string.api_login_format))
         if (obj.str("s").isEmpty()) {
-            throw ApiException(-1, obj.str("msg").ifEmpty { "登入失敗" })
+            throw ApiException(-1, obj.str("msg").ifEmpty { text(R.string.api_login_fail) })
         }
         return User.from(obj, obj.toString())
     }
@@ -504,9 +510,9 @@ object ApiClient {
         val res = request("register", form = form, isPost = true)
         val obj = res.data as? JSONObject
         if (obj != null) {
-            return ActionResult(obj.str("msg").ifEmpty { "註冊成功" }, obj.str("status").ifEmpty { "ok" })
+            return ActionResult(obj.str("msg").ifEmpty { text(R.string.api_register_ok) }, obj.str("status").ifEmpty { "ok" })
         }
-        return ActionResult(res.errorMsg ?: "註冊成功", "ok")
+        return ActionResult(res.errorMsg ?: text(R.string.api_register_ok), "ok")
     }
 
     fun logout() {

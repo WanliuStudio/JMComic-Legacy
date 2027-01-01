@@ -1,0 +1,383 @@
+<resources>
+    <string name="app_name">JMComicL</string>
+    <string name="app_subtitle">Legacy 原生重寫版</string>
+
+    <!-- 通用 -->
+    <string name="common_retry">重試</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_confirm">確定</string>
+    <string name="common_loading">載入中…</string>
+    <string name="common_loading_failed">載入失敗</string>
+    <string name="common_network_error">網路異常，請檢查網路或切換線路</string>
+    <string name="common_empty">這裡什麼都沒有</string>
+    <string name="common_no_more">沒有更多了</string>
+    <string name="common_load_more">載入更多</string>
+    <string name="common_more">更多</string>
+    <string name="common_view_more">查看更多</string>
+    <string name="comic_update_badge">更新</string>
+    <string name="common_close">關閉</string>
+    <string name="common_save">儲存</string>
+    <string name="common_copy">複製</string>
+    <string name="common_copied">已複製到剪貼簿</string>
+    <string name="common_share">分享</string>
+    <string name="common_back">返回</string>
+    <string name="common_search">搜尋</string>
+    <string name="common_settings">設定</string>
+    <string name="common_about">關於</string>
+    <string name="common_yes">是</string>
+    <string name="common_no">否</string>
+    <string name="common_male">男</string>
+    <string name="common_female">女</string>
+
+    <!-- 搜尋結果篩選 / 排序 -->
+    <string name="search_filter_all_years">全部年份</string>
+    <string name="search_filter_all_months">全部月份</string>
+    <string name="search_sort_title">排序</string>
+    <string name="search_sort_latest">最新</string>
+    <string name="search_sort_views">最多點擊</string>
+    <string name="search_sort_images">最多圖片</string>
+    <string name="search_sort_hearts">最多愛心</string>
+    <string name="search_sort_oldest">最舊的</string>
+    <string name="search_date_filter_notice">＊僅篩選目前已載入的搜尋結果</string>
+    <string name="search_month_value">%1$d月</string>
+
+    <!-- 收藏資料夾彈窗 -->
+    <string name="favorite_dialog_title">請選擇收藏資料夾</string>
+    <string name="favorite_select_folder">選擇資料夾</string>
+    <string name="favorite_all_tags">收藏全部標籤</string>
+    <string name="favorite_confirm">確認</string>
+    <string name="favorite_added_default">已新增到收藏</string>
+    <string name="favorite_no_folder">暫無收藏資料夾</string>
+
+    <!-- 閱讀器評論 / 章節抽屜 -->
+    <string name="reader_comments_rules_prefix">請遵守</string>
+    <string name="reader_comments_rules_link">《社群規範》</string>
+    <string name="reader_comments_rules_suffix">，劇透請屏蔽，多次違規將永遠刪除帳號。</string>
+    <string name="reader_chapters_empty">目前沒有其他章節喔</string>
+    <string name="reader_new_topic">開啟新話題</string>
+    <string name="reader_comment_publish">發表</string>
+    <string name="reader_comment_hint">開啟新話題，說點什麼吧！</string>
+    <string name="reader_comments_empty">暫無評論</string>
+    <string name="reader_sheet_close">關閉</string>
+
+    <!-- 專案公告 -->
+    <string name="announcement_open_link">查看連結</string>
+    <string name="announcement_ack">我知道了</string>
+    <string name="announcement_required_title">重要公告</string>
+
+    <!-- 啟動 -->
+    <string name="splash_resolving">正在解析可用線路…</string>
+    <string name="splash_probing">正在連線 %1$s …</string>
+    <string name="splash_ready">連線成功</string>
+    <string name="splash_failed">無法連線任何可用線路</string>
+    <string name="splash_manual_host">手動輸入線路</string>
+    <string name="splash_manual_hint">例如 https://www.example.com</string>
+    <string name="splash_manual_invalid">請輸入以 http:// 或 https:// 開頭的位址</string>
+    <string name="splash_choose_line">請選擇網路</string>
+    <string name="splash_line_hint">* 如果不能連線或不能截圖，請嘗試切換線路</string>
+    <string name="splash_probing_all">正在檢測可用線路…</string>
+    <string name="splash_line_idle">等待檢測</string>
+    <string name="splash_line_probing">檢測中</string>
+    <string name="splash_line_ok">順暢</string>
+    <string name="splash_line_fail">不通</string>
+    <string name="splash_line_current">目前線路</string>
+    <string name="splash_line_fail_toast">%1$s 不通，請嘗試切換其他線路</string>
+    <string name="splash_ad_label">AD</string>
+    <string name="age_confirm">我保證我已滿18歲，確定進入！</string>
+    <string name="age_own_version">v%1$s測試版</string>
+
+    <!-- 底部導覽 -->
+    <string name="nav_home">首頁</string>
+    <string name="nav_categories">分類</string>
+    <string name="nav_week">週必看</string>
+    <string name="nav_mine">我的</string>
+    <string name="nav_forum">評論區</string>
+
+    <!-- 評論區 -->
+    <string name="forum_title">評論區</string>
+    <string name="forum_tab_all">顯示全部</string>
+    <string name="forum_tab_manhua">漫畫評論</string>
+    <string name="forum_tab_chat">閒聊大廳</string>
+    <string name="forum_reply">回覆</string>
+    <string name="forum_empty">還沒有評論，來搶沙發吧</string>
+
+    <!-- 首頁 -->
+    <string name="home_latest">最新更新</string>
+    <string name="home_pull_refresh">下拉重新整理</string>
+    <string name="home_refresh_done">重新整理完成</string>
+    <string name="home_empty_promote">暫時沒有推薦內容</string>
+
+    <!-- 分類 -->
+    <string name="cat_all">全部</string>
+    <string name="cat_hot_tags">熱門標籤</string>
+    <string name="cat_sort_latest">最新</string>
+    <string name="cat_sort_hearts">最多愛心</string>
+    <string name="cat_sort_total">總排行</string>
+    <string name="cat_sort_month">月排行</string>
+    <string name="cat_sort_week">週排行</string>
+    <string name="cat_sort_views">最多觀看</string>
+    <string name="cat_sort_images">最多圖片</string>
+    <string name="cat_empty_tags">暫無熱門標籤</string>
+
+    <!-- 週必看 -->
+    <string name="week_tab_week">每週必看</string>
+    <string name="week_tab_serial">連載更新</string>
+    <string name="week_issue">期數</string>
+    <string name="week_day_mon">週一</string>
+    <string name="week_day_tue">週二</string>
+    <string name="week_day_wed">週三</string>
+    <string name="week_day_thu">週四</string>
+    <string name="week_day_fri">週五</string>
+    <string name="week_day_sat">週六</string>
+    <string name="week_day_sun">週日</string>
+    <string name="week_day_finished">完結</string>
+    <string name="week_type_all">全部</string>
+    <string name="week_type_manga">日漫</string>
+    <string name="week_type_hanman">韓漫</string>
+    <string name="week_type_another">其他</string>
+
+    <!-- 搜尋 -->
+    <string name="search_hint">搜尋漫畫名、作者、標籤…</string>
+    <string name="search_keyword_hint">搜尋關鍵字</string>
+    <string name="search_type_adult">成人A漫</string>
+    <string name="search_type_anime">H動漫</string>
+    <string name="search_mode_site">站內搜尋</string>
+    <string name="search_mode_work">作品</string>
+    <string name="search_mode_author">作者</string>
+    <string name="search_mode_tag">標籤</string>
+    <string name="search_mode_character">登場人物</string>
+    <string name="search_best_posture">搜尋的最佳姿勢?</string>
+    <string name="search_hot_topics">熱門成人主題</string>
+    <string name="search_record">搜尋紀錄</string>
+    <string name="search_record_clear">清空搜尋紀錄</string>
+    <string name="search_result_header">搜尋 \'%1$s\' 共 %2$d 結果</string>
+    <string name="search_help_title">搜尋的最佳姿勢?</string>
+    <string name="search_help_body">站內搜尋：在作品名、作者、標籤等全部資訊中查找。\n作品：依作品名稱查找。\n作者：依作者名稱查找。\n標籤：依標籤名稱查找。\n登場人物：依角色名稱查找。\n\n在搜尋框輸入關鍵字後按 Enter 即可搜尋；點擊熱門主題或搜尋紀錄可快速搜尋。</string>
+    <string name="search_history">搜尋紀錄</string>
+    <string name="search_clear_history">清空歷史</string>
+    <string name="search_clear_confirm">確定清空全部搜尋歷史？</string>
+    <string name="search_hot_tags">熱門標籤</string>
+    <string name="search_recommend">隨便看看</string>
+    <string name="search_result_total">共 %1$d 條結果</string>
+    <string name="search_empty">沒有找到相關漫畫</string>
+    <string name="search_enter_keyword">輸入關鍵字開始搜尋</string>
+
+    <!-- 詳情 -->
+    <string name="detail_start_read">開始閱讀</string>
+    <string name="detail_continue_read">繼續閱讀</string>
+    <string name="detail_tab_desc">詳情</string>
+    <string name="detail_tab_series">章節</string>
+    <string name="detail_tab_comment">評論</string>
+    <string name="detail_like">點讚</string>
+    <string name="detail_comment">評論</string>
+    <string name="detail_views">觀看</string>
+    <string name="detail_favorite">收藏</string>
+    <string name="detail_download">下載</string>
+    <string name="detail_jm_id">JM%1$s</string>
+    <string name="detail_description">簡介</string>
+    <string name="detail_author">作者</string>
+    <string name="detail_actors">演員</string>
+    <string name="detail_works">作品</string>
+    <string name="detail_tags">標籤</string>
+    <string name="detail_related">相關推薦</string>
+    <string name="detail_episode_range">第 %1$d 話 ~ 第 %2$d 話</string>
+    <string name="detail_episode">第 %1$d 話</string>
+    <string name="detail_episode_with_name">第 %1$d 話  %2$s</string>
+    <string name="detail_single_episode">共 %1$d 頁</string>
+    <string name="detail_no_series">暫無章節資訊，直接點擊上方按鈕開始閱讀</string>
+    <string name="detail_need_login">請先登入</string>
+    <string name="detail_comment_hint">說點什麼…</string>
+    <string name="detail_comment_send">傳送</string>
+    <string name="detail_comment_login_hint">登入後參與評論</string>
+    <string name="detail_comment_empty">還沒有評論，來搶沙發吧</string>
+    <string name="detail_favorite_added">已加入收藏</string>
+    <string name="detail_favorite_removed">已取消收藏</string>
+    <string name="detail_liked">點讚成功</string>
+    <string name="detail_expand_tags">展開全部</string>
+    <string name="detail_collapse_tags">收起</string>
+
+    <!-- 閱讀 -->
+    <string name="reader_loading">正在載入章節…</string>
+    <string name="reader_prev_chapter">上一話</string>
+    <string name="reader_next_chapter">下一話</string>
+    <string name="reader_vertical">縱向</string>
+    <string name="reader_horizontal">橫向</string>
+    <string name="reader_chapters">章節</string>
+    <string name="reader_page_indicator">%1$d / %2$d</string>
+    <string name="reader_volume_hint">可使用音量鍵翻頁</string>
+    <string name="reader_empty">這一話沒有圖片</string>
+    <string name="reader_load_failed">章節載入失敗</string>
+    <string name="reader_retry_page">載入失敗，點擊重試</string>
+    <string name="reader_first_chapter">已經是第一話</string>
+    <string name="reader_last_chapter">已經是最後一話</string>
+    <string name="reader_switch_source">切換圖源</string>
+    <string name="reader_fast_track">快速通道</string>
+    <string name="reader_source_changed">已切換到 %1$s</string>
+    <string name="reader_direction_horizontal">左右閱讀</string>
+    <string name="reader_direction_vertical">直向閱讀</string>
+    <string name="reader_like">喜歡</string>
+
+    <!-- 下載 -->
+    <string name="download_title">下載</string>
+    <string name="download_need_login">登入後才能取得下載連結</string>
+    <string name="download_answer_hint">請輸入答案</string>
+    <string name="download_go">開啟下載連結</string>
+    <string name="download_wrong_answer">答案不正確</string>
+    <string name="download_copy_link">複製連結</string>
+    <string name="download_link_copied">下載連結已複製</string>
+    <string name="download_file_size">檔案大小：%1$s</string>
+
+    <!-- 我的 -->
+    <string name="mine_login_register">登入 / 註冊</string>
+    <string name="mine_not_logged_in">未登入</string>
+    <string name="mine_login_hint">登入後可同步收藏與觀看歷史</string>
+    <string name="mine_favorites">我的收藏</string>
+    <string name="mine_history">觀看歷史</string>
+    <string name="mine_recent">最近閱讀</string>
+    <string name="mine_recent_empty">還沒有閱讀紀錄</string>
+    <string name="mine_settings">設定</string>
+    <string name="mine_about">關於與免責宣告</string>
+    <string name="mine_logout">登出</string>
+    <string name="mine_logout_confirm">確定登出目前帳號？</string>
+    <string name="mine_level">Lv.%1$d %2$s</string>
+    <string name="mine_coin">金幣 %1$d</string>
+    <string name="mine_exp">經驗 %1$d%%</string>
+    <string name="mine_avatar">頭像</string>
+    <string name="mine_recent_clear">清空最近閱讀</string>
+    <string name="mine_recent_cleared">已清空最近閱讀</string>
+
+    <!-- 登入 -->
+    <string name="login_tab_login">登入</string>
+    <string name="login_tab_register">註冊</string>
+    <string name="login_username">使用者名稱</string>
+    <string name="login_password">密碼</string>
+    <string name="login_password_confirm">確認密碼</string>
+    <string name="login_email">電子郵件</string>
+    <string name="login_gender">性別</string>
+    <string name="login_submit">登入</string>
+    <string name="login_register_submit">註冊</string>
+    <string name="login_fill_all">請填寫完整資訊</string>
+    <string name="login_password_mismatch">兩次輸入的密碼不一致</string>
+    <string name="login_success">登入成功</string>
+    <string name="login_register_success">註冊成功，請登入</string>
+    <string name="login_failed">登入失敗</string>
+    <string name="login_register_failed">註冊失敗</string>
+    <string name="login_adult_confirm">我已年滿 18 週歲，並已閱讀並同意免責宣告</string>
+    <string name="login_adult_required">請先確認已成年並同意免責宣告</string>
+
+    <!-- 收藏 -->
+    <string name="favorites_title">我的收藏</string>
+    <string name="favorites_all">全部</string>
+    <string name="favorites_need_login">登入後查看收藏</string>
+    <string name="favorites_count">共 %1$d 部作品（目前分類 %2$d 部）</string>
+
+    <!-- 歷史 -->
+    <string name="history_title">觀看歷史</string>
+    <string name="history_need_login">登入後查看觀看歷史</string>
+    <string name="history_delete_confirm">刪除這條觀看紀錄？</string>
+    <string name="history_deleted">已刪除</string>
+    <string name="history_long_press_hint">長按條目可刪除紀錄</string>
+
+    <!-- 設定 -->
+    <string name="settings_title">設定</string>
+    <string name="settings_line">線路</string>
+    <string name="settings_line_current">目前線路：%1$s</string>
+    <string name="settings_line_custom">手動輸入線路…</string>
+    <string name="settings_line_switch_ok">已切換到 %1$s</string>
+    <string name="settings_line_switch_fail">線路不可用：%1$s</string>
+    <string name="settings_image_shunt">圖源</string>
+    <string name="settings_reader">閱讀</string>
+    <string name="settings_reader_mode">預設閱讀方向</string>
+    <string name="settings_reader_mode_vertical">縱向捲動</string>
+    <string name="settings_reader_mode_horizontal">橫向翻頁</string>
+    <string name="settings_volume_key">音量鍵翻頁</string>
+    <string name="settings_volume_key_desc">閱讀時按音量上/下鍵切換上一頁/下一頁</string>
+    <string name="settings_cache">快取</string>
+    <string name="settings_clear_cache">清除圖片快取</string>
+    <string name="settings_cache_size">目前佔用：%1$s</string>
+    <string name="settings_cache_cleared">已清除快取</string>
+    <string name="settings_other">其他</string>
+    <string name="settings_about">關於與免責宣告</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_reload">重新載入站點設定</string>
+    <string name="settings_reload_done">站點設定已更新</string>
+    <string name="settings_img_host">圖床：%1$s</string>
+    <string name="settings_probing">正在探測可用線路…</string>
+    <string name="settings_cache_calculating">計算中…</string>
+
+    <!-- 關於 -->
+    <string name="about_title">關於 JMComicL</string>
+    <string name="about_intro">JMComicL（Legacy）是一個面向老舊 Android 裝置的原生漫畫閱讀用戶端，使用 Kotlin 與 Java 混合編寫，最低支援 Android 4.4（API 19），支援 armeabi-v7a 與 arm64-v8a。</string>
+    <string name="about_repo">專案網址</string>
+    <string name="about_repo_url">https://github.com/WanliuStudio/JMComic-Legacy</string>
+    <string name="about_ack_url">https://github.com/wenxig/jmcomic-source-code</string>
+    <string name="about_license">開源協議</string>
+    <string name="about_license_value">CC BY-NC-SA 4.0（署名-非商業性使用-相同方式共享 4.0 國際）</string>
+    <string name="about_ack">致謝</string>
+    <string name="about_ack_value">介面行為與協議流程參考自 GitHub 專案：\nhttps://github.com/wenxig/jmcomic-source-code\n本工程為獨立重寫，未複製該倉庫的原始碼、資源、包名或類別名稱；應用圖示與部分介面圖示由專案所有者另行提供。</string>
+    <string name="about_disclaimer">免責宣告</string>
+    <string name="about_disclaimer_value">1. 本應用為第三方開源用戶端，與任何漫畫平台、版權方均無隸屬、授權或合作關係。\n\n2. 本應用不儲存、不製作、不散發任何漫畫內容，所有內容均由第三方網路介面提供；版權歸原作者及權利人所有。\n\n3. 原參考軟體為閉源網路漫畫軟體，內容可能包含成人向資訊；使用者應自行確認已年滿 18 週歲，並遵守所在地法律法規。\n\n4. 本應用僅供個人學習、技術研究與交流使用，嚴禁用於任何商業用途或違法用途。\n\n5. 本專案採用 CC BY-NC-SA 4.0 協議發布，目的在於明確禁止商業使用；任何因使用本應用產生的直接或間接損失、法律風險，均由使用者自行承擔。\n\n6. 若權利人認為本專案侵犯其合法權益，請透過 GitHub Issue 聯繫，我們將及時處理。</string>
+    <string name="about_open_failed">無法開啟連結</string>
+
+    <!-- 提示 -->
+    <string name="toast_need_login">請先登入</string>
+    <string name="toast_network_fail">網路請求失敗，請稍後重試</string>
+    <string name="toast_auth_expired">登入狀態已失效，請重新登入</string>
+    <string name="toast_host_changed">線路已切換</string>
+    <string name="toast_no_host">沒有可用線路，請檢查網路</string>
+
+    <!-- 首頁返回確認 -->
+    <string name="exit_confirm_title">提示</string>
+    <string name="exit_confirm_message">確定要離開 App 嗎？</string>
+    <string name="exit_confirm_ok">確定</string>
+
+    <!-- 語言切換 -->
+    <string name="settings_language">語言</string>
+    <string name="language_dialog_title">切換語言</string>
+    <string name="language_simplified">簡體中文</string>
+    <string name="language_traditional">繁體中文</string>
+    <string name="language_confirm">確認</string>
+
+    <!-- 動態文案 -->
+    <string name="reader_chapter_range">第%1$d話~第%2$d話</string>
+    <string name="search_year_value">%1$d年</string>
+    <string name="settings_shunt_default">圖源%1$d</string>
+    <string name="reader_page_short">第 %1$d 頁</string>
+    <string name="week_issue_value">第 %1$d 期</string>
+    <string name="settings_line_manual">手動線路</string>
+    <string name="splash_line_name">線路%1$d</string>
+    <string name="count_wan">萬</string>
+    <string name="count_yi">億</string>
+
+    <!-- 介面層提示 -->
+    <string name="api_no_host">尚未選擇線路</string>
+    <string name="api_need_login">請先登入會員</string>
+    <string name="api_request_failed">請求失敗（%1$d）</string>
+    <string name="api_connect_failed">無法連線伺服器，請檢查網路或更換線路</string>
+    <string name="api_setting_format">設定資料格式錯誤</string>
+    <string name="api_comic_format">漫畫資料格式錯誤</string>
+    <string name="api_series_format">章節資料格式錯誤</string>
+    <string name="api_send_ok">傳送成功</string>
+    <string name="api_like_ok">點讚成功</string>
+    <string name="api_favorite_fail">收藏失敗</string>
+    <string name="api_deleted">已刪除</string>
+    <string name="api_download_need_login">請先登入</string>
+    <string name="api_login_format">登入資料格式錯誤</string>
+    <string name="api_login_fail">登入失敗</string>
+    <string name="api_register_ok">註冊成功</string>
+    <string name="api_no_available_host">無法連線任何可用線路</string>
+
+    <!-- 發表評論 / 算術驗證 -->
+    <string name="post_comment_title">開啟新話題</string>
+    <string name="post_comment_spoiler">有劇透</string>
+    <string name="post_comment_publish">發表</string>
+    <string name="post_comment_book_id_hint">書號</string>
+    <string name="post_comment_add_book">新增書號</string>
+    <string name="post_comment_hint">開啟新話題，說點什麼吧！</string>
+    <string name="post_comment_empty">說點什麼吧！</string>
+    <string name="post_comment_book_added">已新增書號 %1$s</string>
+    <string name="post_comment_success">評價成功!</string>
+    <string name="math_captcha_title">請輸入答案</string>
+    <string name="math_captcha_confirm">確認</string>
+    <string name="math_captcha_wrong">答案不正確</string>
+</resources>

@@ -18,7 +18,7 @@ import com.jmcomic3.legacy.ui.adapter.ComicGridAdapter
 import com.jmcomic3.legacy.ui.widget.makeChip
 import com.jmcomic3.legacy.ui.widget.setVisible
 
-class FavoritesActivity : AppCompatActivity() {
+class FavoritesActivity : BaseActivity() {
 
     private lateinit var binding: ActivityFavoritesBinding
     private lateinit var adapter: ComicGridAdapter

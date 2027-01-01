@@ -6,7 +6,7 @@ import com.jmcomic3.legacy.BuildConfig
 import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.databinding.ActivityAboutBinding
 
-class AboutActivity : AppCompatActivity() {
+class AboutActivity : BaseActivity() {
 
     private lateinit var binding: ActivityAboutBinding
 

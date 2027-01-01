@@ -28,7 +28,7 @@ import com.jmcomic3.legacy.model.SettingData
  * only enters the main screen when it really answers. A dead line is marked
  * "不通" and can be tapped again to retry.</p>
  */
-class SplashActivity : AppCompatActivity() {
+class SplashActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySplashBinding
     private val handler = Handler(Looper.getMainLooper())

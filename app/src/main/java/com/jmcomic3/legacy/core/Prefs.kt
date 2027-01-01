@@ -31,13 +31,15 @@ object Prefs {
     private const val KEY_ANNOUNCEMENT = "announcement_json"
     private const val KEY_ANNOUNCEMENT_FETCHED = "announcement_fetched_at"
     private const val KEY_ANNOUNCEMENT_READ = "announcement_read"
+    private const val KEY_LANGUAGE = "language"
     private const val MAX_RECENT = 40
 
     private lateinit var sp: SharedPreferences
 
     fun init(context: Context) {
         if (!::sp.isInitialized) {
-            sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            val app = context.applicationContext ?: context
+            sp = app.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         }
     }
 
@@ -72,6 +74,11 @@ object Prefs {
     var volumeKeyPage: Boolean
         get() = sp.getBoolean(KEY_VOLUME_PAGE, true)
         set(value) = sp.edit().putBoolean(KEY_VOLUME_PAGE, value).apply()
+
+    /** 空字符串表示跟随系统语言；手动选择后固定为 zh-CN 或 zh-TW。 */
+    var language: String
+        get() = sp.getString(KEY_LANGUAGE, "") ?: ""
+        set(value) = sp.edit().putString(KEY_LANGUAGE, value).apply()
 
     var searchHistory: List<String>
         get() {

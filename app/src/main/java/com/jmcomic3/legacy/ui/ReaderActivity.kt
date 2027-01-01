@@ -32,7 +32,7 @@ import com.jmcomic3.legacy.model.SeriesItem
 import com.jmcomic3.legacy.ui.widget.PageImageView
 import com.jmcomic3.legacy.ui.widget.setVisible
 
-class ReaderActivity : AppCompatActivity() {
+class ReaderActivity : BaseActivity() {
 
     private lateinit var binding: ActivityReaderBinding
     private lateinit var adapter: PageAdapter
@@ -135,6 +135,11 @@ class ReaderActivity : AppCompatActivity() {
         if (albumId.isNotEmpty()) {
             loadAlbum()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ReaderSheets.refreshActiveComments()
     }
 
     override fun onPause() {

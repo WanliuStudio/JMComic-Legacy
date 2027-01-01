@@ -3,6 +3,8 @@ package com.jmcomic3.legacy.ui.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.jmcomic3.legacy.App
+import com.jmcomic3.legacy.R
 import com.jmcomic3.legacy.compat.ImageLoader
 import com.jmcomic3.legacy.core.Prefs
 import com.jmcomic3.legacy.core.Session
@@ -35,7 +37,9 @@ data class CarouselItem(
         fun fromProgress(progress: ReadProgress): CarouselItem = CarouselItem(
             id = progress.albumId,
             title = progress.albumName.ifEmpty { "JM${progress.albumId}" },
-            subtitle = progress.chapterName.ifEmpty { "第 ${progress.page} 页" },
+            subtitle = progress.chapterName.ifEmpty {
+                App.instance.getString(R.string.reader_page_short, progress.page)
+            },
             coverUrl = progress.coverUrl
         )
     }

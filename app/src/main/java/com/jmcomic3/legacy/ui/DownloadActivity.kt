@@ -16,7 +16,7 @@ import com.jmcomic3.legacy.model.DownloadInfo
 import com.jmcomic3.legacy.ui.widget.setVisible
 import java.util.Random
 
-class DownloadActivity : AppCompatActivity() {
+class DownloadActivity : BaseActivity() {
 
     private lateinit var binding: ActivityDownloadBinding
     private var albumId = ""
