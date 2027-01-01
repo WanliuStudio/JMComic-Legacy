@@ -17,13 +17,14 @@ import com.jmcomic3.legacy.core.Session
 import com.jmcomic3.legacy.databinding.ActivityMainBinding
 import com.jmcomic3.legacy.model.Announcement
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var currentTab = -1
     private lateinit var navIcons: Array<ImageView>
     private lateinit var navLabels: Array<TextView>
     private var activeAnnouncement: Announcement? = null
+    private var exitDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +61,26 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_TAB, currentTab)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (exitDialog?.isShowing == true) {
+            exitDialog?.dismiss()
+            return
+        }
+        exitDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.exit_confirm_title)
+            .setMessage(R.string.exit_confirm_message)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.exit_confirm_ok) { _, _ -> finish() }
+            .show()
+    }
+
+    override fun onDestroy() {
+        exitDialog?.dismiss()
+        exitDialog = null
+        super.onDestroy()
     }
 
     fun selectTab(index: Int) {
