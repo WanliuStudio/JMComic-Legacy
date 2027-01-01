@@ -34,6 +34,13 @@ import com.jmcomic3.legacy.model.SeriesItem
 /** Reader bottom sheets for comments and chapter list (90% height, dark). */
 object ReaderSheets {
 
+    private var activeRefresh: (() -> Unit)? = null
+
+    /** 从「开启新话题」返回后，如果评论抽屉还开着就刷新列表。 */
+    fun refreshActiveComments() {
+        activeRefresh?.invoke()
+    }
+
     private class SheetHost(
         val root: FrameLayout,
         val sheet: LinearLayout,
@@ -41,7 +48,6 @@ object ReaderSheets {
     )
 
     private fun createSheet(activity: Activity, title: String): SheetHost {
-        val decor = activity.window.decorView as ViewGroup
         val root = FrameLayout(activity).apply {
             setBackgroundColor(0x99000000.toInt())
             isClickable = true
@@ -86,13 +92,9 @@ object ReaderSheets {
         sheet.addView(topBar)
         root.addView(sheet)
 
-        fun dismiss() {
-            if (root.parent === decor) decor.removeView(root)
-        }
+        val dismiss = activity.attachOverlay(root)
         close.setOnClickListener { dismiss() }
-        root.setOnClickListener { dismiss() }
-        decor.addView(root, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        return SheetHost(root, sheet, ::dismiss)
+        return SheetHost(root, sheet, dismiss)
     }
 
     // ---------------------------------------------------------------------
@@ -189,47 +191,17 @@ object ReaderSheets {
                 activity.toast(R.string.toast_need_login)
                 activity.startActivity(android.content.Intent(activity, LoginActivity::class.java))
             } else {
-                showComposeDialog(activity, aid, replyTo) { adapter.refresh() }
+                val prefix = replyTo?.let { "@${it.nickname.ifEmpty { it.username }} " }
+                activity.startActivity(
+                    PostCommentActivity.intent(activity, aid, replyTo?.cid, prefix)
+                )
             }
         }
         hint.setOnClickListener { compose(null) }
         send.setOnClickListener { compose(null) }
         adapter.onReply = { compose(it) }
+        activeRefresh = { if (recycler.isAttachedToWindow) adapter.refresh() }
         adapter.refresh()
-    }
-
-    private fun showComposeDialog(activity: Activity, aid: String, replyTo: CommentItem?, onSent: () -> Unit) {
-        val input = EditText(activity).apply {
-            hint = activity.getString(
-                if (replyTo == null) R.string.reader_new_topic else R.string.reader_comment_hint
-            )
-            setTextColor(0xFF212121.toInt())
-            setHintTextColor(0xFF9E9E9E.toInt())
-            maxLines = 4
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            setPadding(activity.dp(16), activity.dp(12), activity.dp(16), activity.dp(12))
-        }
-        val container = FrameLayout(activity).apply {
-            setPadding(activity.dp(8), activity.dp(4), activity.dp(8), 0)
-            addView(input, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.reader_comment_publish)
-            .setView(container)
-            .setNegativeButton(R.string.common_cancel, null)
-            .setPositiveButton(R.string.reader_comment_publish) { _, _ ->
-                val text = input.text?.toString()?.trim().orEmpty()
-                if (text.isEmpty()) return@setPositiveButton
-                Async.run({ ApiClient.sendComment(aid, text, replyTo?.cid) }) { result ->
-                    result.onSuccess { action ->
-                        activity.toast(action.msg.ifEmpty { activity.getString(R.string.detail_comment_send) })
-                        onSent()
-                    }.onFailure { error ->
-                        activity.toast(error.userMessage(activity))
-                    }
-                }
-            }
-            .show()
     }
 
     private class CommentAdapter(
@@ -253,6 +225,8 @@ object ReaderSheets {
                     total = pageResult.total
                     page = 1
                     notifyDataSetChanged()
+                }.onFailure { error ->
+                    activity.toast(error.userMessage(activity))
                 }
             }
         }
@@ -271,6 +245,8 @@ object ReaderSheets {
                         total = pageResult.total
                         notifyItemRangeInserted(start, pageResult.list.size)
                     }
+                }.onFailure { error ->
+                    activity.toast(error.userMessage(activity))
                 }
             }
         }
@@ -349,7 +325,7 @@ object ReaderSheets {
                 val first = chapters.first().sort
                 val last = chapters.last().sort
                 val header = TextView(activity).apply {
-                    text = "第${first}话~第${last}话"
+                    text = activity.getString(R.string.reader_chapter_range, first, last)
                     textSize = 15f
                     setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER_VERTICAL
@@ -416,6 +392,15 @@ object ReaderSheets {
                         }
                     }
                     row?.addView(cell)
+                }
+                if (chapters.size % 2 == 1) {
+                    row?.addView(View(activity).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            0,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            1f
+                        ).apply { leftMargin = activity.dp(8) }
+                    })
                 }
             }
         }

@@ -51,12 +51,7 @@ object FavoriteFolderDialog {
             }
         }
         root.addView(card)
-        decor.addView(root, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-
-        fun dismiss() {
-            if (root.parent === decor) decor.removeView(root)
-        }
-        root.setOnClickListener { dismiss() }
+        val dismiss = activity.attachOverlay(root)
         card.setOnClickListener { }
 
         // Header
@@ -241,7 +236,7 @@ object FavoriteFolderDialog {
             val folder = chosenFolder
             dismiss()
             if (tagsToSend.isEmpty() && folder == null) {
-                activity.toast(R.string.favorite_added_default)
+                Notify.success(activity, activity.getString(R.string.favorite_added_default))
                 onDone?.invoke()
                 return@setOnClickListener
             }
@@ -258,7 +253,7 @@ object FavoriteFolderDialog {
                 message
             }) { result ->
                 val msg = result.getOrNull().orEmpty()
-                activity.toast(msg.ifEmpty { activity.getString(R.string.favorite_added_default) })
+                Notify.success(activity, msg.ifEmpty { activity.getString(R.string.favorite_added_default) })
                 onDone?.invoke()
             }
         }
@@ -288,7 +283,8 @@ object FavoriteFlow {
             result.onSuccess { toggle ->
                 if (toggle.status == "ok") {
                     val added = toggle.type == "add" || toggle.type == "edit" || toggle.type == "move"
-                    activity.toast(
+                    Notify.success(
+                        activity,
                         toggle.msg.ifEmpty {
                             activity.getString(
                                 if (added) R.string.detail_favorite_added else R.string.detail_favorite_removed

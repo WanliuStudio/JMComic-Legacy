@@ -35,10 +35,10 @@ import com.jmcomic3.legacy.ui.widget.makeChip
 
 /**
  * Search page mirroring the legacy orange-header layout: keyword box, content
- * type radios (成人A漫 / 日动漫 / 小电影), search mode radios (站内搜索 / 作品 /
- * 作者 / 标签 / 登场人物), hot topics, search history rows and results.
+ * type radio (成人A漫), search mode radios (站内搜索 / 作品 / 作者 / 标签 /
+ * 登场人物), hot topics, search history rows and filtered/sorted results.
  */
-class SearchActivity : AppCompatActivity() {
+class SearchActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySearchBinding
     private lateinit var resultAdapter: ComicGridAdapter
@@ -106,6 +106,16 @@ class SearchActivity : AppCompatActivity() {
             if (actionId == EditorInfo.IME_ACTION_SEARCH ||
                 actionId == EditorInfo.IME_NULL ||
                 event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER
+            ) {
+                submitInput()
+                true
+            } else {
+                false
+            }
+        }
+        binding.searchInput.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == android.view.KeyEvent.KEYCODE_ENTER &&
+                event.action == android.view.KeyEvent.ACTION_UP
             ) {
                 submitInput()
                 true
@@ -297,7 +307,7 @@ class SearchActivity : AppCompatActivity() {
         binding.tvYear.text = if (filterYear.isEmpty()) {
             getString(R.string.search_filter_all_years)
         } else {
-            "${filterYear}年"
+            getString(R.string.search_year_value, filterYear.toIntOrNull() ?: 0)
         }
         binding.tvMonth.text = if (filterMonth.isEmpty()) {
             getString(R.string.search_filter_all_months)
@@ -315,7 +325,7 @@ class SearchActivity : AppCompatActivity() {
         for (y in current downTo 2017) years.add(y.toString())
         val labels = ArrayList<String>()
         labels.add(getString(R.string.search_filter_all_years))
-        labels.addAll(years.map { "${it}年" })
+        labels.addAll(years.map { getString(R.string.search_year_value, it.toIntOrNull() ?: 0) })
         val checked = if (filterYear.isEmpty()) 0 else years.indexOf(filterYear) + 1
         AlertDialog.Builder(this)
             .setTitle(R.string.search_filter_all_years)
@@ -347,7 +357,6 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun showSortDialog() {
-        val decor = window.decorView as ViewGroup
         val root = FrameLayout(this).apply {
             setBackgroundColor(0x99000000.toInt())
             isClickable = true
@@ -366,11 +375,7 @@ class SearchActivity : AppCompatActivity() {
             }
         }
         root.addView(card)
-        decor.addView(root, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        fun dismiss() {
-            if (root.parent === decor) decor.removeView(root)
-        }
-        root.setOnClickListener { dismiss() }
+        val dismiss = attachOverlay(root)
         card.setOnClickListener { }
 
         val header = FrameLayout(this).apply {
@@ -608,6 +613,8 @@ class SearchActivity : AppCompatActivity() {
                     binding.resultCount.text =
                         getString(R.string.search_result_header, activeQuery, total)
                 }
+            }.onFailure { error ->
+                toast(error.userMessage(this))
             }
         }
     }

@@ -3,7 +3,6 @@ package com.jmcomic3.legacy.ui
 import android.app.Activity
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -30,21 +29,15 @@ object SourcePicker {
         val root = activity.layoutInflater.inflate(R.layout.dialog_source_picker, null) as FrameLayout
         val card: View = root.findViewById(R.id.sourceDialogCard)
         val list: LinearLayout = root.findViewById(R.id.sourceList)
-        val decor = activity.window.decorView as ViewGroup
-        decor.addView(
-            root,
-            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        )
-        fun dismiss() {
-            if (root.parent === decor) decor.removeView(root)
-        }
-        root.setOnClickListener { dismiss() }
+        val dismiss = activity.attachOverlay(root)
         card.setOnClickListener { }
         root.findViewById<View>(R.id.btnCloseSource).setOnClickListener { dismiss() }
 
         val shunts = ArrayList<Shunt>(Session.setting?.shunts.orEmpty())
         if (shunts.isEmpty()) {
-            for (i in 1..4) shunts.add(Shunt("图源$i", i.toString()))
+            for (i in 1..4) {
+                shunts.add(Shunt(activity.getString(R.string.settings_shunt_default, i), i.toString()))
+            }
         }
         val selected = Prefs.shuntKey.ifEmpty { "1" }.toIntOrNull() ?: 1
         for (item in shunts) {
