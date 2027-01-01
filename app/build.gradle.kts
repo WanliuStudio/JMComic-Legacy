@@ -31,6 +31,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // 用本机 debug 签名：与之前真机测试的 debug 包同签名，可直接覆盖安装，
+            // 且不必把额外密钥文件/密码提交进公开仓库。
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
